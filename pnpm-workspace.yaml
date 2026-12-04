@@ -2,7 +2,7 @@ packages:
   - apps/*
   - packages/*
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@1.4.0
+  vite: npm:@voidzero-dev/vite-plus-core@1.5.1
   vite-plus: 1.5.1
 overrides:
   vite@*: 'catalog:'
@@ -13,7 +13,7 @@ overrides:
   # better-auth's vitest peer (^2||^3||^4) was auto-installed as the
   # vulnerable 4.1.11; nothing uses better-auth's vitest integration, so
   # point the peer at the vite-plus-bundled vitest 5 to keep one instance.
-  'better-auth>vitest': 5.0.5
+  'better-auth>vitest': 5.1.0
 peerDependencyRules:
   allowAny:
     - vite
