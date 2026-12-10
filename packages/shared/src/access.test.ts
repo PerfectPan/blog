@@ -12,7 +12,7 @@ import type { PostVisibility, Role, SessionUser } from './types.js';
 
 /**
  * These are the security-critical rules behind the two-layer visibility model
- * (see docs/architecture/overview.md §6). `canAccessVisibility` is invoked from server
+ * (see docs/architecture/overview.md §4). `canAccessVisibility` is invoked from server
  * fns that are reachable over RPC, so a regression here is an authorization
  * bypass — these tests lock the ladder in.
  */
@@ -102,7 +102,7 @@ describe('getUnlockCookieName', () => {
 });
 
 // `canAccessComments` gates comment reads/writes by the *post's* visibility.
-// It is the §6 data-layer guard called from inside `getCommentsServerFn` /
+// It is the §4 data-layer guard called from inside `getCommentsServerFn` /
 // `createCommentServerFn`, which are reachable over RPC — a regression here is
 // an authorization bypass that leaks comments on member/vip/admin/password
 // posts to anyone who crafts an RPC call.
