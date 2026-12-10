@@ -1,5 +1,4 @@
 import { EMAIL_LABEL, PASSWORD_LABEL } from '../../lib/i18n/messages.js';
-import { useT } from '../../lib/i18n/context.js';
 import { AuthField } from './auth-field';
 
 /** The email and password pair both auth forms open with; the password's autocomplete differs per form. */
@@ -10,8 +9,6 @@ export function EmailPasswordFields(props: {
   setPassword: (value: string) => void;
   passwordAutoComplete: string;
 }) {
-  const t = useT();
-  void t;
   return (
     <>
       <AuthField
