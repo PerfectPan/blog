@@ -14,11 +14,6 @@ overrides:
   # vulnerable 4.1.11; nothing uses better-auth's vitest integration, so
   # point the peer at the vite-plus-bundled vitest 5 to keep one instance.
   'better-auth>vitest': 5.1.2
-peerDependencyRules:
-  allowAny:
-    - vite
-  allowedVersions:
-    vite: '*'
 allowBuilds:
   esbuild: true
   sharp: true
