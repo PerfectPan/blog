@@ -1,7 +1,6 @@
 import type { Locale } from '@blog/shared';
 import { useEffect, useRef } from 'react';
 import { COPIED_LABEL, COPY_ARIA, COPY_LABEL, formatMsg } from '../../lib/i18n/messages.js';
-import { highlightCode } from './markdown-highlight';
 
 type MarkdownViewProps = {
   /** Pre-rendered by lib/markdown-html.tsx on the worker. */
@@ -23,11 +22,23 @@ function observeCodeBlocks(article: HTMLElement, signal: AbortSignal) {
   const queue: HTMLPreElement[] = [];
   let running = false;
   async function drain() {
-    if (running) {
+    if (import.meta.env.SSR) {
+      return;
+    }
+    if (running || !queue.length) {
       return;
     }
     running = true;
     try {
+      // Keep the browser Web Worker module out of the SSR bundle so the
+      // highlight worker JS and WASM never get uploaded to Cloudflare Workers.
+      let highlightCode: typeof import('./markdown-highlight').highlightCode;
+      try {
+        ({ highlightCode } = await import('./markdown-highlight'));
+      } catch {
+        // Plain code remains readable if the client chunk fails to load.
+        return;
+      }
       while (queue.length && !signal.aborted) {
         const pre = queue.shift();
         if (pre) {
