@@ -3,6 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#markdown-highlight": {
+      "workerd": "./src/components/markdown/markdown-highlight.ssr.ts",
+      "default": "./src/components/markdown/markdown-highlight.ts"
+    }
+  },
   "scripts": {
     "dev": "vp dev",
     "build": "vp build",

@@ -1,7 +1,7 @@
 import type { Locale } from '@blog/shared';
+import { highlightCode } from '#markdown-highlight';
 import { useEffect, useRef } from 'react';
 import { COPIED_LABEL, COPY_ARIA, COPY_LABEL, formatMsg } from '../../lib/i18n/messages.js';
-import { highlightCode } from './markdown-highlight';
 
 type MarkdownViewProps = {
   /** Pre-rendered by lib/markdown-html.tsx on the worker. */
@@ -23,7 +23,7 @@ function observeCodeBlocks(article: HTMLElement, signal: AbortSignal) {
   const queue: HTMLPreElement[] = [];
   let running = false;
   async function drain() {
-    if (running) {
+    if (running || !queue.length) {
       return;
     }
     running = true;

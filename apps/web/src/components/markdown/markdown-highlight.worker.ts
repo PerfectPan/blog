@@ -1,10 +1,9 @@
-import type { Theme } from '@pierre/highlights';
+import { codeToHtml, init, isSupportedLanguage, type Theme } from '@pierre/highlights/core';
+import wasmUrl from '@pierre/highlights/highlights.wasm?url';
+import vitesseDark from '@pierre/highlights/themes/vitesse-dark';
+import vitesseLight from '@pierre/highlights/themes/vitesse-light';
 
-let enginePromise: Promise<{
-  codeToHtml: typeof import('@pierre/highlights').codeToHtml;
-  isSupportedLanguage: typeof import('@pierre/highlights').isSupportedLanguage;
-  themes: { light: Theme; dark: Theme };
-}> | null = null;
+let enginePromise: Promise<void> | null = null;
 
 /** Diff +/- lines inherit the plain foreground in the bundled Vitesse themes;
  *  give them the red/green Shiki's Vitesse rendered. */
@@ -22,24 +21,38 @@ function withDiffColors(theme: Theme, plus: string, minus: string): Theme {
   };
 }
 
-function getEngine() {
-  // The engine compiles its WASM at import; reuse that instance across
-  // articles and editor updates instead of paying the cost per message.
-  enginePromise ??= (async () => {
-    const [highlights, light, dark] = await Promise.all([
-      import('@pierre/highlights'),
-      import('@pierre/highlights/themes/vitesse-light'),
-      import('@pierre/highlights/themes/vitesse-dark')
-    ]);
-    return {
-      codeToHtml: highlights.codeToHtml,
-      isSupportedLanguage: highlights.isSupportedLanguage,
-      themes: {
-        light: withDiffColors(light.default, '#22863a', '#b31d28'),
-        dark: withDiffColors(dark.default, '#85e89d', '#fdaeb7')
-      }
-    };
-  })();
+const themes = {
+  light: withDiffColors(vitesseLight, '#22863a', '#b31d28'),
+  dark: withDiffColors(vitesseDark, '#85e89d', '#fdaeb7')
+};
+
+async function loadWasmModule(): Promise<WebAssembly.Module> {
+  const response = await fetch(wasmUrl);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch highlights WASM (${response.status})`);
+  }
+  const contentType = response.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase();
+  if (contentType === 'application/wasm' && typeof WebAssembly.compileStreaming === 'function') {
+    return WebAssembly.compileStreaming(response);
+  }
+  return WebAssembly.compile(await response.arrayBuffer());
+}
+
+function ensureInitialized() {
+  // Load @pierre/highlights/core and stream the raw .wasm binary instead of
+  // importing the root entrypoint (which re-exports all bundled themes and
+  // base64-inlines the WASM). Clear the cached promise on failure so later
+  // messages can recover from a transient fetch error.
+  if (!enginePromise) {
+    enginePromise = loadWasmModule()
+      .then((wasmModule) => {
+        init(wasmModule);
+      })
+      .catch((error) => {
+        enginePromise = null;
+        throw error;
+      });
+  }
   return enginePromise;
 }
 
@@ -52,14 +65,14 @@ self.addEventListener('message', async (event: MessageEvent<HighlightRequest>) =
   const { id, code, lang } = event.data;
   let html: string | null = null;
   try {
-    const engine = await getEngine();
-    if (engine.isSupportedLanguage(lang)) {
+    if (isSupportedLanguage(lang)) {
+      await ensureInitialized();
       // The returned bytes view into WASM memory that the next call
       // overwrites — decode before posting the message.
       html = decoder.decode(
-        engine.codeToHtml(code, {
+        codeToHtml(code, {
           lang,
-          themes: engine.themes,
+          themes,
           cssVariablePrefix: '--shiki-'
         })
       );
