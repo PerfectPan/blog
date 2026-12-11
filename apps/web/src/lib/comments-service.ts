@@ -22,11 +22,11 @@ import { getSessionUserFromRequest } from './session-core.js';
 import { isUnlockCookieValid, parseCookies } from './unlock-cookie.js';
 
 /**
- * Self-hosted comments (see docs/architecture/overview.md §4).
+ * Self-hosted comments (see docs/architecture/overview.md §2).
  *
  * Every fn resolves the session and re-checks post access *inside the handler*,
  * because server fns are reachable over RPC — the route loader's gate is not
- * enough on its own (docs/architecture/overview.md §6).
+ * enough on its own (docs/architecture/overview.md §4).
  */
 
 /** Min gap between two comments from the same user. */
@@ -321,7 +321,7 @@ export const deleteCommentServerFn = createServerFn({ method: 'POST' })
     if (!canManageComment(row.userId, sessionUser)) {
       throw new Error('无权删除该评论');
     }
-    // §6: re-check the post's visibility too. The author must still be allowed
+    // §4: re-check the post's visibility too. The author must still be allowed
     // to read the post — server fns are RPC-reachable, so the route gate alone
     // isn't enough (a post raised to admin-only after a comment was left must
     // not be mutated over RPC by someone who can no longer read it).

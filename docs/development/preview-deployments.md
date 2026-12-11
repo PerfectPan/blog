@@ -1,12 +1,10 @@
-# 原生 Preview Builds
+# 预览环境部署（Preview Builds）
 
-Cloudflare 已启用 Worker Previews，生产继续监听 `master`。所有预览共用 `blog-preview` D1
-和 `blog-assets-preview` R2；生产使用 `blog` 和 `blog-assets`。不为每个 PR 创建数据库。
-绑定分别在 `wrangler.jsonc` 顶层和 `previews` 块中声明。
+Cloudflare 已开启 Worker Previews，生产分支监听 `master`。所有 PR 预览共用同一个 `blog-preview` D1 数据库和 `blog-assets-preview` R2 存储桶，不为每个 PR 单独建库（具体绑定见 `apps/web/wrangler.jsonc`）。
 
 ## 构建与认证
 
-Workers Builds 的工作目录为 `apps/web`。构建变量 `SKIP_DEPENDENCY_INSTALL=1` 关闭镜像的自动安装，依赖由下面的构建命令按原锁文件安装。镜像自带的 Node 只负责启动 npm，项目命令使用各分支声明的 Node。生产和预览的 Build command 相同：
+Workers Builds 的工作目录设为 `apps/web`，通过环境变量 `SKIP_DEPENDENCY_INSTALL=1` 关掉构建镜像的自动装包，改由下面的命令按当前分支声明的 Node 版本装包并构建。生产和预览共用这条 Build command：
 
 ```sh
 range=$(node -p 'require("../../package.json").devEngines?.runtime?.version || require("node:fs").readFileSync("../../.nvmrc","utf8").trim()') &&
@@ -14,33 +12,16 @@ range=$(node -p 'require("../../package.json").devEngines?.runtime?.version || r
   npm exec --yes --package="node@$range" -- sh -ec 'node --version && pnpm --version && pnpm install --frozen-lockfile && pnpm build'
 ```
 
-声明了 `devEngines.runtime.version` 的分支使用该范围；其他分支沿用根目录 `.nvmrc`。核对实际运行时应看 Build command 输出的 `node --version`。GitHub Actions 直接从 `^26.13.1` 范围选择版本。
+分支在 `package.json` 里声明了 `devEngines.runtime.version` 就按它选 Node，否则按根目录 `.nvmrc`；实际用到的版本以构建日志里的 `node --version` 输出为准。
 
-Deploy command 使用相同的版本选择及 npm 启动方式。生产执行 `npx wrangler deploy -c dist/server/wrangler.json`，预览执行 `pnpm preview:deploy`。常规预览先迁移 preview D1，再运行原生 `wrangler preview`。分支名、域名和 PR 链接由 Cloudflare 处理。
+Deploy command 用同样方式启动 Node：生产运行 `npx wrangler deploy -c dist/server/wrangler.json`，预览运行 `pnpm preview:deploy`（先用 `apps/web/wrangler.preview-migrations.jsonc` 给 `blog-preview` 跑迁移，再运行 `wrangler preview`；这个迁移配置里的数据库 ID 必须和 `wrangler.jsonc` 里的 `previews.d1_databases` 一致）。预览用的 Workers Builds token 需要在 Cloudflare 控制台加上 **D1 Edit** 权限（生产迁移由 `.github/workflows/migrate.yml` 单独跑，生产 Builds token 不需要 D1 权限）。
 
-迁移使用原生 D1 CLI 和 `wrangler.preview-migrations.jsonc`，其数据库 ID 必须与运行时
-`previews.d1_databases` 一致；该配置只选择现有数据库，不创建数据库或 Worker。
-
-Better Auth 使用其原生动态 baseURL 配置。只有 preview 设置 `AUTH_ALLOWED_HOSTS`，
-限定为 `*.preview.perfectpan.org` 且使用 HTTPS；生产仍使用固定 `APPS_WEB_URL`。
-`APPS_WEB_URL` 保持正式站点的 canonical 地址，用于 RSS 等公开链接。
-文章缓存按实际请求域名清理，避免 preview 编辑影响其他域名的缓存。
-
-`BETTER_AUTH_SECRET` 由 Previews Base 提供，独立于生产且不随构建重置。Base 变更只影响
-新预览，轮换时需另行更新已有预览。GitHub OAuth 和邮件凭据不继承生产配置。
+- **预览域名与缓存**：Better Auth 只在预览环境配了 `AUTH_ALLOWED_HOSTS`（只允许 `*.preview.perfectpan.org` 的 HTTPS 请求），生产继续用固定的 `APPS_WEB_URL`（同时作为 RSS 等公开链接的正式站点地址）。文章缓存按实际访问域名分别清理，预览里改文章不会清掉主站缓存。
+- **密钥隔离**：预览的 `BETTER_AUTH_SECRET` 在 Cloudflare 控制台的 Previews Base 里单独配置，不会因为重新构建被重置；修改 Base 只对之后新建的预览生效，轮换密钥时已存在的预览要单独更新。GitHub 登录和发信密钥不继承生产配置。
 
 ## 维护
 
-`.github/workflows/preview.yml` 只在同仓库 PR 关闭时按分支名删除预览；不存在视为完成，
-其他错误保留。它不会删除数据库或存储桶。关闭事件的实际清理仍待验收。
-Fork PR 不获得部署凭据，使用本地回归。
+- **预览自动清理**：`.github/workflows/preview.yml` 会在同仓库 PR 关闭时按分支名删掉对应的预览（如果预览已不存在 / 返回 `code: 10025` 则视为已完成，不会删数据库或存储桶）；来自 Fork 的 PR 拿不到 Cloudflare 凭据，只在本地验证。以前手工起名建过的预览需要手动清理。
+- **共享预览数据**：所有 PR 共用 `blog-preview`，改表迁移必须向后兼容（规则见 `AGENTS.md`）。`pnpm --filter @blog/web db:sync-preview` 会按固定字段覆盖预览的 `post` 表并同步公开文章用到的图片，执行前要确认字段和当前表结构一致，且避开正在测编辑功能的时候；目前还没有定时自动同步。
 
-共享 preview 数据意味着不同 PR 的迁移与编辑会相互影响；迁移应向后兼容。
-`db:sync-preview` 会覆盖预览文章表，避免与编辑回归同时执行。
-改表过渡与所有写入方的兼容要求见 `AGENTS.md` 的“表结构演进与预览数据”。现有手动同步
-仍使用固定文章字段和覆盖写入，执行前必须确认它适用于当前 schema；尚未启用月度自动同步。
-
-`.github/workflows/preview.yml` 只按分支名匹配原生预览并删除；历史上手动创建的自定义名称预览需手工清理。
-
-参考：[Cloudflare Preview Builds](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/)、
-[Better Auth 动态域名](https://better-auth.com/docs/guides/dynamic-base-url)。
+参考：[Cloudflare Preview Builds](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/)、[Better Auth 动态域名](https://better-auth.com/docs/guides/dynamic-base-url)。

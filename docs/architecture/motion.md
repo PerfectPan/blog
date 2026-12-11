@@ -1,65 +1,30 @@
-# 动效（背景与入场动画）
+# 背景与入场动画
 
-全站动效分两类：**背景**（layout 里常驻的一块 canvas）和**入场动画**（页面挂载时跑一次的
-CSS 动画）。本文记录每个动效的名字、实现位置、调参入口和必须守住的约束。数值的权威定义在
-代码里（各文件顶部的常量），这里只说明它们控制什么。
+全站动画分两类：**背景画布**（布局里常驻的一个 canvas）和**页面入场动画**（页面刚出现时播一次的 CSS 动画）。具体速度、密度等参数都写在对应源码顶部，这里只记用途、文件位置和改动时要注意的规则。
 
-## 1. 名称速查
+## 1. 动画清单
 
-| 名称 | 类型 | 效果 | 实现 |
+| 名称 | 类型 | 效果 | 代码位置 |
 | --- | --- | --- | --- |
-| **走线 Traces** | 背景（宽屏） | 电路走线从视口边缘生长：8 方向网格、45°/90° 转折、分叉，末端是琥珀色小方块节点 | `apps/web/src/components/trace-background.tsx` |
-| **点阵波面 Dot Wave** | 背景（窄屏） | 点阵上滚动的 3D 波面：点的大小和亮度由高度与左上光照决定，呈现外凸 / 内陷 | `apps/web/src/components/dot-wave.ts` |
-| **打字命令 Typed Prompt** | 入场 | 提示符里的命令逐字打出，方块光标闪两下后消失 | `Prompt` 的 `typed`（`page.tsx`）+ `term-type` / `term-caret`（`styles.css`） |
-| **字符画打印 FIGLET Print** | 入场（仅首页） | 首页 FIGLET 字符画按行从上往下出现 | `term-print`（`styles.css`） |
-| **上浮 Enter / 逐行 Enter Row** | 入场 | 卡片、面板、正文淡入上浮；列表行淡入右移，错峰出现 | `ENTER` / `ENTER_ROW` / `enterDelay`（`term.ts`） |
+| **走线 Traces** | 背景（宽屏） | 电路线条从屏幕边缘按 8 个方向生长、45°/90° 拐弯分叉，末端落琥珀色小方块 | `apps/web/src/components/background/trace-background.tsx` |
+| **点阵波面 Dot Wave** | 背景（窄屏） | 随波浪起伏和左上光照产生明暗、大小变化的点阵 | `apps/web/src/components/background/dot-wave.ts` |
+| **打字命令 Typed Prompt** | 入场 | 提示符里的纯文本命令逐字打出，方块光标闪两下后消失 | `apps/web/src/components/layout/prompt.tsx` + `apps/web/src/styles.css` |
+| **字符画打印 FIGLET Print** | 入场（仅首页） | 首页大字符画从上到下逐行出现 | `term-print`（`apps/web/src/styles.css`） |
+| **上浮 Enter / 逐行 Enter Row** | 入场 | 卡片和正文淡入上浮，列表行淡入右移并错开时间 | `ENTER` / `ENTER_ROW` / `enterDelay`（`apps/web/src/components/layout/term.ts`） |
 
-走线的思路来自 antfu.me 的 plum（随机生长的树枝），改成网格走线以贴合终端主题；点阵波面
-同样参考了 antfu.me 移动端的点阵，但机制不同（高度场 + 光照，不是噪声流场）。
+## 2. 背景画布：走线与点阵波面
 
-## 2. 背景：走线 / 点阵波面
+`TraceBackground` 挂在 `apps/web/src/components/layout/layout.tsx`，全站只有一个实例，切换页面不会重新创建。
 
-`TraceBackground` 挂在 `layout.tsx`，全站只有一个实例，导航不会重新挂载。
+- **按宽度切换**：测量 `Page` 容器（`apps/web/src/components/layout/page.tsx` 的 `data-page`）两侧留白——留白够宽画走线，手机等窄屏画点阵波面，没有 `Page` 容器的页面（`/admin`、`/logout`）不画。
+- **避让正文区域**：走线主要长在正文两侧留白里，只有小概率进到正文区，进去后不再分叉、更快结束，并靠渐变遮罩淡化；点阵波面铺满全屏但把中间区域压暗，不抢正文视线。
+- **避免切换页面或地址栏抖动时重画**：只在画布尺寸或正文列位置真的变了才重画。画布高度固定为 `100lvh`（手机浏览器地址栏收起/展开不会触发重画），`main` 设了 `scrollbar-gutter: stable`（长短页面切换时列不会左右晃）。新页面只要用 `Page` 容器，就会自然沿用当前背景。
+- **主题切换与性能**：颜色取自 `--muted-foreground` 和 `--primary`，切换明暗主题时直接重涂当前图形不重新生长；走线画完就停掉动画循环，点阵波面限速在约 30fps 并在切出标签页时暂停；系统开启“减少动态效果”时，走线直接画成品，点阵只画静态一帧。
 
-**模式选择**：背景测量 `Page` 容器（带 `data-page` 属性）的正文区域：
+## 3. 页面入场动画
 
-- 内容列两侧空白够宽（≥ `MIN_GUTTER` 格）→ 走线；
-- 不够宽（手机、窄窗口）→ 点阵波面；
-- 当前路由没有 `Page`（admin、logout）→ 不画。
-
-**约束**：
-
-- **内容列是软墙**：走线主要在两侧空白里长；到达列边缘时按 `ENTER_COLUMN` 的概率进入，进入后
-  不分叉、比两侧更早结束（`SURVIVE_IN_COLUMN`），mask 在 `MASK_FADE` 宽度内从 `MASK_EDGE`
-  渐变到 `MASK_COLUMN`。目的：两侧有连接感、中间也有淡淡的延伸，但不抢正文。首页的卡片和
-  文章面板是不透明的，会盖住背后的走线，所以中间可见的部分主要在字符画周围和面板下方。
-  点阵波面整屏铺开，靠中心压暗（`DIM_*`）。
-- **不重复生长**：只有 canvas 尺寸或内容列位置变化才重长。canvas 高度是 `100lvh`，移动端
-  工具栏收放不会触发重长；`main` 的 `scrollbar-gutter: stable` 保证长短页切换时列不偏移。
-  新增页面只要用 `Page`，列宽一致就会沿用当前背景。
-- **主题**：颜色读自 `--muted-foreground` / `--primary`，切换主题时即时重绘，不重长。
-- **性能**：走线长完即停止 rAF；点阵波面常驻，按时间节流到约 30fps（`DOT_FRAME_MS`），
-  页面不可见时 rAF 自动暂停。
-- **reduced motion**：走线同步长完直接画成品，点阵波面只画一帧。
-
-**调参**：生长速度 `FRAMES_PER_TICK`，密度 `COVERAGE` / `FORK`，走线进入内容列的频率与深度
-`ENTER_COLUMN` / `SURVIVE_IN_COLUMN`；点阵波面强弱 `ALPHA_MAX` / `SIZE_MAX` / `SHIFT`。
-改完用浏览器看实际渲染（见 AGENTS.md §9），仅靠类型检查看不出效果。
-
-## 3. 入场动画
-
-**用法**：
-
-- 页面顶部提示符写 `<Prompt ... typed>命令</Prompt>`。只有纯文本命令会打字；子节点含元素时
-  （例如 `cd ..` 链接）照常直接显示。打字时长按字符数算，封顶 `TYPE_MS_MAX`。
-- 其余块用 `term.ts` 的 `ENTER`（块）或 `ENTER_ROW`（列表行），配合
-  `style={enterDelay(ms)}` 错峰；页面正文统一用 `BODY_ENTER_DELAY_MS`。
-
-**约束**：
-
-- **重叠而不是串行**：内容在打字进行中就开始出现，整页约 0.7s 内就位。不要让内容等动画。
-- **只用 `fill-mode: backwards`**：延迟期间保持隐藏，结束后释放。`both` / `forwards` 会让结束
-  后的 transform / opacity / clip-path 效果一直生效，元素常驻合成层和层叠上下文。
-- **只动画 animation 属性**：时长用 `animation-duration-*`，不要用 Tailwind 的 `duration-*`
-  （它同时设置 `transition-duration`，会让元素所有样式变化都带过渡）。
-- 所有入场动画都带 `motion-safe:` 前缀，reduced motion 下直接显示最终状态。
+- **用法**：`<Prompt typed>` 只在里面是纯文本时触发打字动画（包含链接等元素就直接显示）；内容块和列表行用 `term.ts` 的 `ENTER` / `ENTER_ROW` 配合 `enterDelay()` 错开出现。
+- **并行出现不要排队等**：正文在命令打字还没结束时就开始淡入，整页在约 0.7 秒内就位，不让用户等装饰动画播完才能看内容。
+- **只用 `fill-mode: backwards`**：等待延迟期间先隐藏，动画播完立刻释放样式；不要用 `both` 或 `forwards`，否则结束后的 `transform` / `opacity` / `clip-path` 会一直留在元素上，导致多余的图层占用和 `z-index` 层级问题。
+- **时长只设 animation，不要用 `duration-*`**：统一用 `animation-duration-*`；Tailwind 的 `duration-*` 会同时改 `transition-duration`，让元素其他样式变化也带上多余过渡。
+- **无障碍**：所有入场动画都要加 `motion-safe:` 前缀，系统开启“减少动态效果”时直接显示最终画面。
