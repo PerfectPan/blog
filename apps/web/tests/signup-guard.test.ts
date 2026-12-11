@@ -1,6 +1,6 @@
 import { APIError } from 'better-auth/api';
 import { describe, expect, it, vi } from 'vite-plus/test';
-import { guardAuthBefore, SIGNUP_RATE_LIMIT, VERIFICATION_MAIL_RATE_LIMIT } from '../src/lib/signup-guard.js';
+import { AUTH_RATE_LIMIT_RULES, guardAuthBefore } from '../src/lib/signup-guard.js';
 
 type QueryResult = { count: number | string } | null | Error;
 
@@ -181,49 +181,6 @@ describe('signup-guard', () => {
     expect(bind.mock.calls[1]?.[0]).toBe('app:resend:daily');
   });
 
-  it('falls back to in-memory enforcement if the rateLimit table is not migrated yet', async () => {
-    const missingTable = new Error('D1_ERROR: no such table: rateLimit');
-    const baseTime = Date.UTC(2020, 0, 1, 0, 0, 0);
-    const session = unverifiedSession('u-pre-migration', 'pre@example.test');
-
-    for (let i = 0; i < 3; i++) {
-      await guardAuthBefore({
-        path: '/send-verification-email',
-        body: { email: 'pre@example.test' },
-        rateLimitEnabled: true,
-        db: mockD1([missingTable, missingTable]).db,
-        getSession: session,
-        now: baseTime + i * 1000
-      });
-    }
-
-    await expect(
-      guardAuthBefore({
-        path: '/send-verification-email',
-        body: { email: 'pre@example.test' },
-        rateLimitEnabled: true,
-        db: mockD1([missingTable]).db,
-        getSession: session,
-        now: baseTime + 5000
-      })
-    ).rejects.toMatchObject({
-      status: 'TOO_MANY_REQUESTS',
-      body: { code: 'USER_VERIFICATION_MAIL_LIMIT_REACHED' }
-    });
-
-    // Window rolls over cleanly after 24 hours.
-    await expect(
-      guardAuthBefore({
-        path: '/send-verification-email',
-        body: { email: 'pre@example.test' },
-        rateLimitEnabled: true,
-        db: mockD1([missingTable, missingTable]).db,
-        getSession: session,
-        now: baseTime + 86_400_000
-      })
-    ).resolves.toBeUndefined();
-  });
-
   it('propagates unexpected D1 failures instead of masking outages', async () => {
     const dbDown = new Error('D1_ERROR: database overloaded');
 
@@ -238,8 +195,35 @@ describe('signup-guard', () => {
     ).rejects.toThrow('database overloaded');
   });
 
-  it('keeps per-IP rate limits bounded to 3 requests per 24 hours', () => {
-    expect(SIGNUP_RATE_LIMIT).toEqual({ window: 86_400, max: 3 });
-    expect(VERIFICATION_MAIL_RATE_LIMIT).toEqual({ window: 86_400, max: 3 });
+  it('scopes D1 per-IP rate limiting to sensitive auth endpoints and disables the catch-all last', () => {
+    const entries = Object.entries(AUTH_RATE_LIMIT_RULES);
+    const keys = entries.map(([key]) => key);
+    expect(keys.at(-1)).toBe('/**');
+    expect(AUTH_RATE_LIMIT_RULES['/**']).toBe(false);
+
+    const staticRules = entries.slice(0, -1).map(([, rule]) => rule);
+    expect(staticRules.every((rule) => typeof rule === 'object')).toBe(true);
+    expect(staticRules.some((rule) => typeof rule === 'object' && rule.window >= 86_400)).toBe(true);
+
+    expect(keys.slice(0, -1)).toEqual([
+      '/sign-up/email',
+      '/send-verification-email',
+      '/sign-in/email',
+      '/sign-in/social',
+      '/link-social',
+      '/verify-password',
+      '/change-password',
+      '/change-email',
+      '/request-password-reset',
+      '/reset-password',
+      '/update-user',
+      '/delete-user',
+      '/refresh-token'
+    ]);
+    expect(AUTH_RATE_LIMIT_RULES['/sign-up/email']).toEqual({ window: 86_400, max: 3 });
+    expect(AUTH_RATE_LIMIT_RULES['/send-verification-email']).toEqual({ window: 86_400, max: 3 });
+    expect(AUTH_RATE_LIMIT_RULES['/sign-in/email']).toEqual({ window: 60, max: 5 });
+    expect(AUTH_RATE_LIMIT_RULES['/sign-in/social']).toEqual({ window: 60, max: 5 });
+    expect(AUTH_RATE_LIMIT_RULES['/update-user']).toEqual({ window: 60, max: 5 });
   });
 });
