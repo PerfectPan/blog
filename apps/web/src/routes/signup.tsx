@@ -12,12 +12,13 @@ function SignUpPage() {
 export const Route = createFileRoute('/signup')({
   server: {
     handlers: {
-      POST: async () =>
-        new Response(null, {
-          status: 307,
-          headers: {
-            location: '/api/auth/sign-up/email'
-          }
+      // Why: the hydrated signup form submits JSON directly to Better Auth.
+      // Rejecting native POSTs with 405 keeps form-spam bots from using /signup
+      // as a redirect or triggering unnecessary SSR work.
+      POST: () =>
+        new Response('Method Not Allowed', {
+          status: 405,
+          headers: { allow: 'GET, HEAD' }
         })
     }
   },
