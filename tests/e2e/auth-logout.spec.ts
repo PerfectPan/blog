@@ -166,3 +166,17 @@ test('account fetch errors are visible and can be retried', async ({ page }) => 
   await expect(page.getByRole('button', { name: 'link github', exact: true })).toBeVisible();
   await expect(page.locator('dl')).toContainText(email);
 });
+
+test('POST /signup is rejected with 405 and anonymous resend is rejected with 401', async ({ request }) => {
+  const formPost = await request.post('/signup', {
+    form: { name: 'Bot', email: 'bot@example.test', password: 'Password!123' },
+    maxRedirects: 0
+  });
+  expect(formPost.status()).toBe(405);
+  expect(formPost.headers().allow).toBe('GET, HEAD');
+
+  const anonymousResend = await request.post('/api/auth/send-verification-email', {
+    data: { email: 'victim@example.test' }
+  });
+  expect(anonymousResend.status()).toBe(401);
+});
