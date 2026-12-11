@@ -24,7 +24,7 @@ www → 301 主域名 ┘        ├─ ASSETS       = dist/client 静态资源
 所有表结构都通过 `apps/web/migrations/` 里的 SQL 文件管理，不在收到请求时建表（Better Auth 的自动建表依赖 Drizzle 驱动，在 D1 下不能用）。
 
 - **不用重型 ORM**：Prisma 等 ORM 引擎会超过 Cloudflare 免费版 Worker 体积上限；业务表只有 `post` 和 `comment` 两张，直接用 `env.DB` 执行参数化 SQL（Better Auth 自己通过 `kysely-d1` 读写 D1）。
-- **用户与登录表**（`0001`、`0006`、`0007`）：`user`（含角色 `role` 和可空的界面语言 `locale`）、`session`、`account`、`verification`、`rateLimit`（存放全局/按用户认证配额，并为 Better Auth 持久化单 IP 限流预留）。
+- **用户与登录表**（`0001`、`0006`、`0007`）：`user`（含角色 `role` 和可空的界面语言 `locale`）、`session`、`account`、`verification`、`rateLimit`（Better Auth 持久化单 IP 限流与全局/按用户认证配额）。
 - **文章表 `post`**（`0002`，初始文章数据 `0003`，图片路径迁移 `0005`）：
   - 直接用 `slug` 做主键，按文章网址查询一次定位，不需要先查 ID。
   - `tags` 存 JSON 数组字符串；当前没有按标签筛选的需求，等需要时再拆关联表。
@@ -60,7 +60,7 @@ TanStack Start 的 server fn 可以被外部直接按接口地址调用，**权�
 ## 5. 安全措施和已知限制
 
 **已做好的防护：**
-- **登录与跨站防护**：Better Auth 会话 cookie 启用 `httpOnly`、`Secure`（HTTPS）、`SameSite=Lax` 和来源域名校验；通过 `cf-connecting-ip` 识别真实客户端 IP，重发验证邮件要求已登录，并结合 Better Auth 单 IP 限流与 D1 原子配额（全站 24 小时注册上限与按用户/全站重发上限，详见 `apps/web/src/lib/signup-guard.ts` 与 `apps/web/src/lib/auth.ts`）控制 Resend 发信消耗；`/signup` 拒绝原生 `POST`（405）。
+- **登录与跨站防护**：Better Auth 会话 cookie 启用 `httpOnly`、`Secure`（HTTPS）、`SameSite=Lax` 和来源域名校验；通过 `cf-connecting-ip` 识别真实客户端 IP，重发验证邮件要求已登录，Better Auth 单 IP 限流与全站/按用户认证配额均持久化在 D1 `rateLimit` 表（详见 `apps/web/src/lib/signup-guard.ts` 与 `apps/web/src/lib/auth.ts`），控制 Resend 发信消耗；`/signup` 拒绝原生 `POST`（405）。
 - **权限、SQL 注入与 XSS**：两处服务端都做权限校验（§4）；所有 D1 SQL 均参数化传参，不拼字符串；Markdown 关闭 `rehype-raw` 并用默认的 `urlTransform` 过滤危险链接协议。
 - **密钥管理**：`BETTER_AUTH_SECRET`、`GITHUB_CLIENT_ID/SECRET`、`RESEND_API_KEY` 只存 Cloudflare secret 或本地 `.dev.vars`；`ADMIN_EMAIL_ALLOWLIST` 和 `MAIL_FROM` 不是密钥，放在 `wrangler.jsonc` 的 `vars` 里。
 

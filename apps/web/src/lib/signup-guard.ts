@@ -1,5 +1,7 @@
+import type { BetterAuthOptions } from 'better-auth';
 import { APIError } from 'better-auth/api';
 
+const MINUTE_SECONDS = 60;
 const DAY_SECONDS = 86_400;
 const DAY_MS = DAY_SECONDS * 1000;
 
@@ -13,59 +15,53 @@ const USER_DAILY_VERIFICATION_MAIL_CAP = 3;
 const SIGNUP_DAILY_KEY = 'app:signup:daily';
 const RESEND_DAILY_KEY = 'app:resend:daily';
 
-/** Per-IP limit for email sign-up (`POST /api/auth/sign-up/email`). */
-export const SIGNUP_RATE_LIMIT = { window: DAY_SECONDS, max: 3 } as const;
+const CREDENTIAL_MUTATION_LIMIT = { window: MINUTE_SECONDS, max: 5 } as const;
 
-/** Per-IP limit for resending verification mail (`POST /api/auth/send-verification-email`). */
-export const VERIFICATION_MAIL_RATE_LIMIT = { window: DAY_SECONDS, max: 3 } as const;
+type RateLimitCustomRules = NonNullable<NonNullable<BetterAuthOptions['rateLimit']>['customRules']>;
+
+/**
+ * Per-IP Better Auth rate-limit rules persisted in D1's `"rateLimit"` table.
+ *
+ * Why: Better Auth's `onRequestRateLimit` runs before route matching and uses a
+ * default 100/10s rule for unmatched paths. With `storage: 'database'`, leaving
+ * that catch-all enabled would let any scanner probing random `/api/auth/<id>`
+ * 404s insert unbounded rows into D1. Explicitly list sensitive endpoints with
+ * static (non-function) rules and disable all other paths via trailing `'/**': false`.
+ *
+ * Why: Better Auth's `deleteExpiredRows` computes its retention horizon from
+ * static (non-function) rule windows (`DAY_SECONDS` here). Keep at least one
+ * static rule window `>= DAY_SECONDS` so 24-hour `app:*` quota rows are never
+ * pruned early.
+ */
+export const AUTH_RATE_LIMIT_RULES = {
+  '/sign-up/email': { window: DAY_SECONDS, max: 3 },
+  '/send-verification-email': { window: DAY_SECONDS, max: 3 },
+  '/sign-in/email': CREDENTIAL_MUTATION_LIMIT,
+  '/sign-in/social': CREDENTIAL_MUTATION_LIMIT,
+  '/link-social': CREDENTIAL_MUTATION_LIMIT,
+  '/verify-password': CREDENTIAL_MUTATION_LIMIT,
+  '/change-password': CREDENTIAL_MUTATION_LIMIT,
+  '/change-email': CREDENTIAL_MUTATION_LIMIT,
+  '/request-password-reset': CREDENTIAL_MUTATION_LIMIT,
+  '/reset-password': CREDENTIAL_MUTATION_LIMIT,
+  '/update-user': CREDENTIAL_MUTATION_LIMIT,
+  '/delete-user': CREDENTIAL_MUTATION_LIMIT,
+  '/refresh-token': CREDENTIAL_MUTATION_LIMIT,
+  // Evaluated in insertion order (`Object.keys(customRules).find(...)`); skips
+  // D1 rate-limit reads/writes for read endpoints and arbitrary 404 probes.
+  '/**': false
+} satisfies RateLimitCustomRules;
 
 type QuotaResult = {
   allowed: boolean;
   count: number;
 };
 
-type MemoryBucket = {
-  count: number;
-  windowStart: number;
-};
-
-// Pre-migration fallback used only during the brief window before
-// `0007_create_rate_limit.sql` has been applied to production D1.
-const fallbackBuckets = new Map<string, MemoryBucket>();
-
-const MISSING_RATE_LIMIT_TABLE = /no such table:\s*"?rateLimit"?/i;
-
-function isMissingRateLimitTableError(error: unknown): boolean {
-  const message = error instanceof Error ? error.message : String(error);
-  return MISSING_RATE_LIMIT_TABLE.test(message);
-}
-
-function consumeMemoryQuota(key: string, windowMs: number, max: number, now: number): QuotaResult {
-  const existing = fallbackBuckets.get(key);
-  if (!existing || now - existing.windowStart >= windowMs) {
-    fallbackBuckets.set(key, { count: 1, windowStart: now });
-    return { allowed: true, count: 1 };
-  }
-  if (existing.count >= max) {
-    return { allowed: false, count: existing.count };
-  }
-  existing.count += 1;
-  return { allowed: true, count: existing.count };
-}
-
 /**
  * Atomically consume one unit from a fixed-window quota stored in D1's
- * `"rateLimit"` table. Uses a single `INSERT ... ON CONFLICT DO UPDATE ...
- * WHERE ... RETURNING` statement so concurrent requests cannot overshoot `max`.
- *
- * Why: falls back to an isolate-local bucket only if `"rateLimit"` does not
- * exist yet (the brief window when Workers Builds deploys ahead of
- * `.github/workflows/migrate.yml`). Other D1 errors propagate.
- *
- * Why: once Better Auth's `rateLimit.storage` switches to `'database'`, its
- * `deleteExpiredRows` prunes rows older than the longest configured Better Auth
- * window (`DAY_SECONDS` here). Keep at least one Better Auth rule window
- * `>= DAY_SECONDS` so 24-hour `app:*` quota rows are never pruned early.
+ * `"rateLimit"` table (`0007_create_rate_limit.sql`). Uses a single
+ * `INSERT ... ON CONFLICT DO UPDATE ... WHERE ... RETURNING` statement so
+ * concurrent requests cannot overshoot `max`.
  */
 async function consumeWindowQuota(
   db: D1Database,
@@ -79,30 +75,23 @@ async function consumeWindowQuota(
   const now = options.now ?? Date.now();
   const cutoff = now - windowMs;
 
-  try {
-    const row = await db
-      .prepare(
-        `INSERT INTO "rateLimit" ("id", "key", "count", "lastRequest")
-         VALUES (?, ?, 1, ?)
-         ON CONFLICT("key") DO UPDATE SET
-           "count" = CASE WHEN "rateLimit"."lastRequest" <= ? THEN 1 ELSE "rateLimit"."count" + 1 END,
-           "lastRequest" = CASE WHEN "rateLimit"."lastRequest" <= ? THEN excluded."lastRequest" ELSE "rateLimit"."lastRequest" END
-         WHERE "rateLimit"."lastRequest" <= ? OR "rateLimit"."count" < ?
-         RETURNING "count"`
-      )
-      .bind(key, key, now, cutoff, cutoff, cutoff, max)
-      .first<{ count: number | string }>();
+  const row = await db
+    .prepare(
+      `INSERT INTO "rateLimit" ("id", "key", "count", "lastRequest")
+       VALUES (?, ?, 1, ?)
+       ON CONFLICT("key") DO UPDATE SET
+         "count" = CASE WHEN "rateLimit"."lastRequest" <= ? THEN 1 ELSE "rateLimit"."count" + 1 END,
+         "lastRequest" = CASE WHEN "rateLimit"."lastRequest" <= ? THEN excluded."lastRequest" ELSE "rateLimit"."lastRequest" END
+       WHERE "rateLimit"."lastRequest" <= ? OR "rateLimit"."count" < ?
+       RETURNING "count"`
+    )
+    .bind(key, key, now, cutoff, cutoff, cutoff, max)
+    .first<{ count: number | string }>();
 
-    if (!row) {
-      return { allowed: false, count: max };
-    }
-    return { allowed: true, count: Number(row.count) };
-  } catch (error) {
-    if (!isMissingRateLimitTableError(error)) {
-      throw error;
-    }
-    return consumeMemoryQuota(key, windowMs, max, now);
+  if (!row) {
+    return { allowed: false, count: max };
   }
+  return { allowed: true, count: Number(row.count) };
 }
 
 type SessionLike = {

@@ -7,7 +7,7 @@ import { D1Dialect } from 'kysely-d1';
 import { getD1 } from './db.js';
 import { getWebEnv } from './env.js';
 import { mailEnabled, sendMail, VERIFY_LINK_TTL_S, verificationMail } from './mail.js';
-import { guardAuthBefore, SIGNUP_RATE_LIMIT, VERIFICATION_MAIL_RATE_LIMIT } from './signup-guard.js';
+import { AUTH_RATE_LIMIT_RULES, guardAuthBefore } from './signup-guard.js';
 
 const env = getWebEnv();
 
@@ -71,19 +71,13 @@ const authOptions = {
         }
       }
     : undefined,
-  // Why: keep Better Auth's per-IP storage on `'memory'` for the expand PR that
-  // introduces `0007_create_rate_limit.sql`. Setting `'database'` before the
-  // table exists in production D1 would cause Better Auth's runtime schema check
-  // (`schema-check.mjs`) to cache a permanent `SchemaMismatchError` on any
-  // isolate hit ahead of `.github/workflows/migrate.yml`. Flip to `'database'`
-  // in a follow-up PR once migration 0007 is live on production.
+  // Why: persist per-IP buckets in D1 (`0007_create_rate_limit.sql`) so limits
+  // hold across Worker isolates, scoped via `AUTH_RATE_LIMIT_RULES` so 404
+  // probes and read endpoints under `/api/auth/*` cannot write rows to D1.
   rateLimit: {
     enabled: rateLimitEnabled,
-    storage: 'memory',
-    customRules: {
-      '/sign-up/email': SIGNUP_RATE_LIMIT,
-      '/send-verification-email': VERIFICATION_MAIL_RATE_LIMIT
-    }
+    storage: 'database',
+    customRules: AUTH_RATE_LIMIT_RULES
   },
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
