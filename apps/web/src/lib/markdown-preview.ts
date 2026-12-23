@@ -1,10 +1,8 @@
 import { DEFAULT_LOCALE } from '@blog/shared';
-import { redirect } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
-import { getRequest } from '@tanstack/react-start/server';
 import { z } from 'zod';
 import { renderCommentHtml, renderPostHtml } from './markdown-html.js';
-import { getSessionUserFromRequest } from './session-core.js';
+import { requireAdmin, requireSession } from './session-guards.js';
 
 /**
  * RPC wrappers for live markdown previews. Server-fn-only module on purpose
@@ -17,24 +15,12 @@ const previewInput = z.object({ body: z.string().max(100_000) });
 // Both fns are RPC-reachable, so per the two-layer permission rule the checks
 // live inside the handlers — not only in the UI that happens to call them.
 
-/** Throws toward /login unless the caller is signed in. */
-async function requireSession() {
-  const sessionUser = await getSessionUserFromRequest(getRequest());
-  if (!sessionUser) {
-    throw redirect({ to: '/login' });
-  }
-  return sessionUser;
-}
-
 /** Live preview for the admin post editor: renders through the same post
  *  pipeline so the preview matches the published page exactly. */
 export const previewPostServerFn = createServerFn({ method: 'POST' })
   .validator(previewInput)
   .handler(async ({ data }) => {
-    const sessionUser = await requireSession();
-    if (sessionUser.role !== 'admin') {
-      throw redirect({ to: '/' });
-    }
+    const sessionUser = await requireAdmin();
     const locale = sessionUser.locale ?? DEFAULT_LOCALE;
     return { html: renderPostHtml(data.body, locale) };
   });

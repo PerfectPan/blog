@@ -1,4 +1,4 @@
-import { env } from 'cloudflare:workers';
+import { getEnvBinding } from './cf-env.js';
 import { getWebEnv } from './env.js';
 
 /**
@@ -6,11 +6,7 @@ import { getWebEnv } from './env.js';
  * Mirrors the D1 binding access pattern in db.ts.
  */
 export function getMediaBucket(): R2Bucket {
-  const bucket = (env as { MEDIA_BUCKET?: R2Bucket }).MEDIA_BUCKET;
-  if (!bucket) {
-    throw new Error('[web] R2 binding "MEDIA_BUCKET" is not configured. Check wrangler.jsonc r2_buckets.');
-  }
-  return bucket;
+  return getEnvBinding<R2Bucket>('MEDIA_BUCKET', 'R2', 'r2_buckets');
 }
 
 /**

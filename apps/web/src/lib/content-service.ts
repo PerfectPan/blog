@@ -52,30 +52,28 @@ function toDetail(row: PostDetailRow): PostDetail {
   };
 }
 
-/** All published posts as summaries (visibility filtering happens upstream). */
-export async function getAllPublishedPosts(): Promise<PostSummary[]> {
+async function queryPublishedPosts<Row, Result>(
+  columns: string,
+  mapRow: (row: Row) => Result,
+  errorLabel: string
+): Promise<Result[]> {
   try {
-    const result = await getD1()
-      .prepare(`SELECT ${SUMMARY_COLUMNS} FROM "post" WHERE status = 'published'`)
-      .all<PostSummaryRow>();
-    return result.results.map(toSummary);
+    const result = await getD1().prepare(`SELECT ${columns} FROM "post" WHERE status = 'published'`).all<Row>();
+    return result.results.map(mapRow);
   } catch (error) {
-    console.error('[web] D1 post summaries query failed', error);
+    console.error(`[web] ${errorLabel}`, error);
     return [];
   }
 }
 
+/** All published posts as summaries (visibility filtering happens upstream). */
+export async function getAllPublishedPosts(): Promise<PostSummary[]> {
+  return queryPublishedPosts(SUMMARY_COLUMNS, toSummary, 'D1 post summaries query failed');
+}
+
 /** All published posts with their full body (for RSS full-content feeds). */
 export async function getAllPublishedPostDetails(): Promise<PostDetail[]> {
-  try {
-    const result = await getD1()
-      .prepare(`SELECT ${SUMMARY_COLUMNS}, body FROM "post" WHERE status = 'published'`)
-      .all<PostDetailRow>();
-    return result.results.map(toDetail);
-  } catch (error) {
-    console.error('[web] D1 post details query failed', error);
-    return [];
-  }
+  return queryPublishedPosts(`${SUMMARY_COLUMNS}, body`, toDetail, 'D1 post details query failed');
 }
 
 /** A single published post by slug, or null. */

@@ -11,7 +11,6 @@ import {
   type Role,
   type SessionUser
 } from '@blog/shared';
-import { redirect } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 import { z } from 'zod';
@@ -19,6 +18,7 @@ import { getPostVisibilityBySlug } from './content-service.js';
 import { getD1 } from './db.js';
 import { renderCommentHtml } from './markdown-html.js';
 import { getSessionUserFromRequest } from './session-core.js';
+import { requireAdmin, requireSession } from './session-guards.js';
 import { isUnlockCookieValid, parseCookies } from './unlock-cookie.js';
 
 /**
@@ -35,24 +35,6 @@ const COMMENT_COOLDOWN_MS = 60_000;
 const COMMENT_BODY_MAX = 2000;
 const PAGE_SIZE_DEFAULT = 20;
 const PAGE_SIZE_MAX = 100;
-
-/** Throws toward /login if there is no session; returns the session user. */
-async function requireSession(): Promise<SessionUser> {
-  const sessionUser = await getSessionUserFromRequest(getRequest());
-  if (!sessionUser) {
-    throw redirect({ to: '/login' });
-  }
-  return sessionUser;
-}
-
-/** Throws toward /login (no session) or / (not admin); returns the session user. */
-async function requireAdmin(): Promise<SessionUser> {
-  const sessionUser = await requireSession();
-  if (sessionUser.role !== 'admin') {
-    throw redirect({ to: '/' });
-  }
-  return sessionUser;
-}
 
 /**
  * Can the current viewer read/comment on `slug`? Re-derives the same gate as

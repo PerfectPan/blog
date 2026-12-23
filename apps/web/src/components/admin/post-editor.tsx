@@ -1,11 +1,9 @@
-import { POST_VISIBILITIES } from '@blog/shared';
 import { useHydrated, useRouter } from '@tanstack/react-router';
 import { useReducer, useState } from 'react';
 import { type AdminPost, deletePostServerFn, upsertPostServerFn } from '../../lib/admin-service.js';
 import { ConfirmDialog } from '../layout/confirm-dialog';
 import { MarkdownEditor } from '../markdown/markdown-editor';
-import { TagInput } from './tag-input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.././ui/select.js';
+import { PostEditorMeta, type PostFormState } from './post-editor-meta';
 
 function todayIso(): string {
   return new Date().toISOString();
@@ -13,27 +11,15 @@ function todayIso(): string {
 
 // Editable form fields, kept as one object driven by a reducer. `tags` is a
 // real string[] now (the TagInput manages add/remove); no comma-splitting.
-type FormState = {
-  slug: string;
-  title: string;
-  description: string;
-  tags: string[];
-  visibility: AdminPost['visibility'];
-  password: string;
-  status: AdminPost['status'];
-  publishedAt: string;
-  body: string;
-};
-
 type FormAction = {
-  [K in keyof FormState]: { field: K; value: FormState[K] };
-}[keyof FormState];
+  [K in keyof PostFormState]: { field: K; value: PostFormState[K] };
+}[keyof PostFormState];
 
-function formReducer(state: FormState, action: FormAction): FormState {
+function formReducer(state: PostFormState, action: FormAction): PostFormState {
   return { ...state, [action.field]: action.value };
 }
 
-function toFormState(post: AdminPost): FormState {
+function toFormState(post: AdminPost): PostFormState {
   return {
     slug: post.slug,
     title: post.title,
@@ -75,7 +61,7 @@ export function PostEditor({
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  function setField<K extends keyof FormState>(field: K, value: FormState[K]) {
+  function setField<K extends keyof PostFormState>(field: K, value: PostFormState[K]) {
     dispatch({ field, value } as FormAction);
   }
 
@@ -127,133 +113,7 @@ export function PostEditor({
           </p>
         ) : null}
 
-        <section className='rounded-md border border-dashed border-border bg-secondary p-4 grid gap-4'>
-          <label className='grid'>
-            <span className='mb-1.25 block text-xs text-muted-foreground'>
-              <span className='text-primary'>▸ </span>
-              标题
-            </span>
-            <input
-              className='w-full rounded-lg border border-border bg-background px-2.5 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary focus:shadow-[0_0_0_2px_color-mix(in_srgb,var(--primary)_15%,transparent)]'
-              value={fields.title}
-              onChange={(event) => setField('title', event.target.value)}
-              placeholder='文章标题'
-              required
-            />
-          </label>
-
-          <div className='grid gap-4 sm:grid-cols-2'>
-            <label className='grid'>
-              <span className='mb-1.25 block text-xs text-muted-foreground'>
-                <span className='text-primary'>▸ </span>
-                Slug
-              </span>
-              <input
-                className='w-full rounded-lg border border-border bg-background px-2.5 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary focus:shadow-[0_0_0_2px_color-mix(in_srgb,var(--primary)_15%,transparent)]'
-                value={fields.slug}
-                onChange={(event) => setField('slug', event.target.value)}
-                placeholder='my-post'
-                disabled={mode === 'edit'}
-                required
-              />
-            </label>
-            <label className='grid'>
-              <span className='mb-1.25 block text-xs text-muted-foreground'>
-                <span className='text-primary'>▸ </span>
-                发布日期
-              </span>
-              <input
-                type='date'
-                className='w-full rounded-lg border border-border bg-background px-2.5 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary focus:shadow-[0_0_0_2px_color-mix(in_srgb,var(--primary)_15%,transparent)]'
-                value={fields.publishedAt}
-                onChange={(event) => setField('publishedAt', event.target.value)}
-                required
-              />
-            </label>
-          </div>
-
-          <label className='grid'>
-            <span className='mb-1.25 block text-xs text-muted-foreground'>
-              <span className='text-primary'>▸ </span>
-              摘要
-            </span>
-            <textarea
-              className='w-full rounded-lg border border-border bg-background px-2.5 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary focus:shadow-[0_0_0_2px_color-mix(in_srgb,var(--primary)_15%,transparent)] min-h-16 resize-y'
-              value={fields.description}
-              onChange={(event) => setField('description', event.target.value)}
-              placeholder='一句话描述这篇文章'
-              rows={2}
-            />
-          </label>
-        </section>
-
-        <section className='rounded-md border border-dashed border-border bg-secondary p-4 grid gap-4'>
-          <div className='grid gap-2'>
-            <span className='mb-1.25 block text-xs text-muted-foreground'>
-              <span className='text-primary'>▸ </span>
-              标签
-            </span>
-            <TagInput
-              value={fields.tags}
-              onChange={(tags) => setField('tags', tags)}
-              placeholder='输入后回车添加，或点击下方已有标签'
-              suggestions={allTags}
-            />
-          </div>
-
-          <div className='grid gap-4 sm:grid-cols-3'>
-            <div className='grid gap-2'>
-              <span className='mb-1.25 block text-xs text-muted-foreground'>
-                <span className='text-primary'>▸ </span>
-                可见性
-              </span>
-              <Select
-                value={fields.visibility}
-                onValueChange={(value) => setField('visibility', value as FormState['visibility'])}
-              >
-                <SelectTrigger aria-label='可见性'>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {POST_VISIBILITIES.map((value) => (
-                    <SelectItem key={value} value={value}>
-                      {value}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className='grid gap-2'>
-              <span className='mb-1.25 block text-xs text-muted-foreground'>
-                <span className='text-primary'>▸ </span>
-                状态
-              </span>
-              <Select value={fields.status} onValueChange={(value) => setField('status', value as FormState['status'])}>
-                <SelectTrigger aria-label='状态'>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='published'>published</SelectItem>
-                  <SelectItem value='draft'>draft</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            {fields.visibility === 'password' ? (
-              <label className='grid'>
-                <span className='mb-1.25 block text-xs text-muted-foreground'>
-                  <span className='text-primary'>▸ </span>
-                  密码
-                </span>
-                <input
-                  className='w-full rounded-lg border border-border bg-background px-2.5 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary focus:shadow-[0_0_0_2px_color-mix(in_srgb,var(--primary)_15%,transparent)]'
-                  value={fields.password}
-                  onChange={(event) => setField('password', event.target.value)}
-                  placeholder='访问密码'
-                />
-              </label>
-            ) : null}
-          </div>
-        </section>
+        <PostEditorMeta fields={fields} mode={mode} allTags={allTags} setField={setField} />
 
         <section className='grid gap-2'>
           <span className='mb-1.25 block text-xs text-muted-foreground'>
