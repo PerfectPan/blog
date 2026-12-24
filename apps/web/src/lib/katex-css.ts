@@ -1,4 +1,4 @@
-import katexCssHref from 'katex/dist/katex.min.css?url';
+import katexCssHref from "katex/dist/katex.min.css?url";
 
 /**
  * URL of the emitted katex stylesheet. The CSS is deliberately NOT part of

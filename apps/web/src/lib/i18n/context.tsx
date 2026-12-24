@@ -1,7 +1,7 @@
-import { DEFAULT_LOCALE, isLocale, type Locale } from '@blog/shared';
-import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
-import { setLocaleServerFn } from '../locale-service.js';
-import { formatMsg, type IcuMsg, type Msg } from './messages.js';
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@blog/shared";
+import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { setLocaleServerFn } from "../locale-service.js";
+import { formatMsg, type IcuMsg, type Msg } from "./messages.js";
 
 /**
  * Client-side locale state for the UI i18n (zh default, en optional).
@@ -14,10 +14,10 @@ import { formatMsg, type IcuMsg, type Msg } from './messages.js';
  */
 
 /** Guest preference key; signed-in users persist via setLocaleServerFn. */
-const LOCALE_STORAGE_KEY = 'blog-locale';
+const LOCALE_STORAGE_KEY = "blog-locale";
 
 /** BCP-47 tag for <html lang> per UI locale. */
-const LANG_TAGS: Record<Locale, string> = { zh: 'zh-CN', en: 'en' };
+const LANG_TAGS: Record<Locale, string> = { zh: "zh-CN", en: "en" };
 
 type LocaleContextValue = {
   locale: Locale;
@@ -74,7 +74,7 @@ export function LocaleProvider({ children, initialLocale = DEFAULT_LOCALE, isLog
     // effort; the local state is already correct).
     if (wasLoggedInRef.current) {
       setLocaleServerFn({ data: { locale: next } }).catch((error) => {
-        console.error('[web] persist user locale failed', error);
+        console.error("[web] persist user locale failed", error);
       });
     }
   };

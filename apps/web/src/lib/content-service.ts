@@ -1,6 +1,6 @@
-import { POST_VISIBILITIES, type PostDetail, type PostSummary, type PostVisibility } from '@blog/shared';
-import { getD1 } from './db.js';
-import { parseTagsColumn } from './tags.js';
+import { POST_VISIBILITIES, type PostDetail, type PostSummary, type PostVisibility } from "@blog/shared";
+import { getD1 } from "./db.js";
+import { parseTagsColumn } from "./tags.js";
 
 /**
  * Content source: posts in the D1 `post` table (created/edited via /admin, plus
@@ -10,10 +10,10 @@ import { parseTagsColumn } from './tags.js';
  */
 
 function normalizeVisibility(value: unknown): PostVisibility {
-  if (typeof value === 'string' && (POST_VISIBILITIES as readonly string[]).includes(value)) {
+  if (typeof value === "string" && (POST_VISIBILITIES as readonly string[]).includes(value)) {
     return value as PostVisibility;
   }
-  return 'public';
+  return "public";
 }
 
 type PostSummaryRow = {
@@ -27,7 +27,7 @@ type PostSummaryRow = {
 
 type PostDetailRow = PostSummaryRow & { body: string };
 
-const SUMMARY_COLUMNS = 'slug, title, description, visibility, tags, publishedAt';
+const SUMMARY_COLUMNS = "slug, title, description, visibility, tags, publishedAt";
 
 function toSummary(row: PostSummaryRow): PostSummary {
   const tags = parseTagsColumn(row.tags);
@@ -47,8 +47,8 @@ function toDetail(row: PostDetailRow): PostDetail {
   return {
     ...summary,
     contentMdx: row.body,
-    status: 'published',
-    passwordEnabled: summary.visibility === 'password'
+    status: "published",
+    passwordEnabled: summary.visibility === "password"
   };
 }
 
@@ -68,12 +68,12 @@ async function queryPublishedPosts<Row, Result>(
 
 /** All published posts as summaries (visibility filtering happens upstream). */
 export async function getAllPublishedPosts(): Promise<PostSummary[]> {
-  return queryPublishedPosts(SUMMARY_COLUMNS, toSummary, 'D1 post summaries query failed');
+  return queryPublishedPosts(SUMMARY_COLUMNS, toSummary, "D1 post summaries query failed");
 }
 
 /** All published posts with their full body (for RSS full-content feeds). */
 export async function getAllPublishedPostDetails(): Promise<PostDetail[]> {
-  return queryPublishedPosts(`${SUMMARY_COLUMNS}, body`, toDetail, 'D1 post details query failed');
+  return queryPublishedPosts(`${SUMMARY_COLUMNS}, body`, toDetail, "D1 post details query failed");
 }
 
 /** A single published post by slug, or null. */
@@ -85,7 +85,7 @@ export async function getPostBySlug(slug: string): Promise<PostDetail | null> {
       .first<PostDetailRow>();
     return row ? toDetail(row) : null;
   } catch (error) {
-    console.error('[web] D1 post query failed', error);
+    console.error("[web] D1 post query failed", error);
     return null;
   }
 }
@@ -100,12 +100,12 @@ export async function getPostVisibilityBySlug(slug: string): Promise<PostVisibil
       .prepare('SELECT "visibility", "status" FROM "post" WHERE "slug" = ?')
       .bind(slug)
       .first<{ visibility: string; status: string }>();
-    if (row?.status !== 'published') {
+    if (row?.status !== "published") {
       return null;
     }
     return normalizeVisibility(row.visibility);
   } catch (error) {
-    console.error('[web] D1 post visibility query failed', error);
+    console.error("[web] D1 post visibility query failed", error);
     return null;
   }
 }
@@ -119,7 +119,7 @@ export async function verifyPostPassword(slug: string, password: string): Promis
       .first<{ password: string | null }>();
     return Boolean(row?.password) && row?.password === password;
   } catch (error) {
-    console.error('[web] D1 post password query failed', error);
+    console.error("[web] D1 post password query failed", error);
     return false;
   }
 }

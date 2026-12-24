@@ -8,7 +8,7 @@ type CommentBodyProps = {
 export function CommentBody({ html }: CommentBodyProps) {
   return (
     <div
-      className='text-sm leading-6'
+      className="text-sm leading-6"
       // biome-ignore lint/security/noDangerouslySetInnerHtml: rendered on the worker by comments-service through react-markdown (no rehype-raw, sanitized urlTransform) — identical XSS posture to the previous client-side render.
       dangerouslySetInnerHTML={{ __html: html }}
     />

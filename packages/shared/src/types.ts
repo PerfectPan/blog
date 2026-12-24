@@ -1,10 +1,10 @@
-import type { Locale } from './locale.js';
+import type { Locale } from "./locale.js";
 
-export const ROLES = ['member', 'vip', 'admin'] as const;
+export const ROLES = ["member", "vip", "admin"] as const;
 
-export const POST_VISIBILITIES = ['public', 'member', 'vip', 'admin', 'password'] as const;
+export const POST_VISIBILITIES = ["public", "member", "vip", "admin", "password"] as const;
 
-export const COMMENT_STATUSES = ['visible', 'hidden', 'spam'] as const;
+export const COMMENT_STATUSES = ["visible", "hidden", "spam"] as const;
 
 export type Role = (typeof ROLES)[number];
 
@@ -12,9 +12,9 @@ export type PostVisibility = (typeof POST_VISIBILITIES)[number];
 
 export type CommentStatus = (typeof COMMENT_STATUSES)[number];
 
-export type PostStatus = 'draft' | 'published';
+export type PostStatus = "draft" | "published";
 
-export type UserStatus = 'active' | 'disabled';
+export type UserStatus = "active" | "disabled";
 
 export interface SessionUser {
   id: string;

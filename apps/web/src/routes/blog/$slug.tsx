@@ -1,11 +1,11 @@
-import { type CommentThread, canAccessVisibility } from '@blog/shared';
-import { createFileRoute, getRouteApi, notFound, redirect } from '@tanstack/react-router';
-import { ArticlePage } from '../../components/article.js';
-import { getBlogPostServerFn } from '../../lib/blog-service.js';
-import { getCommentsServerFn } from '../../lib/comments-service.js';
-import { KATEX_CSS_HREF } from '../../lib/katex-css.js';
+import { type CommentThread, canAccessVisibility } from "@blog/shared";
+import { createFileRoute, getRouteApi, notFound, redirect } from "@tanstack/react-router";
+import { ArticlePage } from "../../components/article.js";
+import { getBlogPostServerFn } from "../../lib/blog-service.js";
+import { getCommentsServerFn } from "../../lib/comments-service.js";
+import { KATEX_CSS_HREF } from "../../lib/katex-css.js";
 
-const routeApi = getRouteApi('/blog/$slug');
+const routeApi = getRouteApi("/blog/$slug");
 
 function BlogDetailPage() {
   const data = routeApi.useLoaderData();
@@ -35,7 +35,7 @@ function BlogDetailPage() {
   );
 }
 
-export const Route = createFileRoute('/blog/$slug')({
+export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
     const data = await getBlogPostServerFn({ data: { slug: params.slug } });
     const post = data.post;
@@ -44,20 +44,20 @@ export const Route = createFileRoute('/blog/$slug')({
       throw notFound();
     }
 
-    if (post.visibility === 'password' && !data.unlocked) {
+    if (post.visibility === "password" && !data.unlocked) {
       throw redirect({
-        to: '/unlock/$slug',
+        to: "/unlock/$slug",
         params: { slug: params.slug }
       });
     }
 
-    if (post.visibility !== 'public' && post.visibility !== 'password') {
+    if (post.visibility !== "public" && post.visibility !== "password") {
       if (!data.sessionUser) {
-        throw new Response('Authentication required', { status: 401 });
+        throw new Response("Authentication required", { status: 401 });
       }
 
       if (!canAccessVisibility(post.visibility, data.sessionUser.role)) {
-        throw new Response('Forbidden', { status: 403 });
+        throw new Response("Forbidden", { status: 403 });
       }
     }
 
@@ -74,7 +74,7 @@ export const Route = createFileRoute('/blog/$slug')({
         data: { slug: params.slug, offset: 0, limit: 20 }
       });
     } catch (error) {
-      console.error('[web] comments SSR failed, rendering without comments', error);
+      console.error("[web] comments SSR failed, rendering without comments", error);
     }
 
     return { ...data, comments };
@@ -83,7 +83,7 @@ export const Route = createFileRoute('/blog/$slug')({
   // so code-only posts don't pay for it.
   head: ({ loaderData }) => ({
     meta: [{ title: "Blog | PerfectPan's Blog" }],
-    links: loaderData?.hasKatex ? [{ rel: 'stylesheet', href: KATEX_CSS_HREF }] : []
+    links: loaderData?.hasKatex ? [{ rel: "stylesheet", href: KATEX_CSS_HREF }] : []
   }),
   component: BlogDetailPage
 });

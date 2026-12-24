@@ -6,12 +6,15 @@
   "scripts": {
     "build": "pnpm --filter @blog/web build",
     "cf-typegen": "pnpm --filter @blog/web cf-typegen",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm duplicates && pnpm knip && pnpm knip:production && pnpm test && pnpm build",
     "db:migrate": "pnpm --filter @blog/web db:migrate",
     "db:migrate:local": "pnpm --filter @blog/web db:migrate:local",
     "deploy": "pnpm --filter @blog/web deploy",
     "dev": "pnpm --filter @blog/web dev",
     "duplicates": "jscpd --config node_modules/@perfectpan/lint-config/jscpd.json packages apps/web/src apps/web/tests --ignore '**/*.test.ts,**/*.json,**/routeTree.gen.ts,**/src/components/ui/**' --format 'typescript,tsx'",
     "duplicates:audit": "jscpd --config node_modules/@perfectpan/lint-config/jscpd-audit.json packages apps/web/src apps/web/tests --absolute --output tmp/duplicates-audit --ignore '**/node_modules/**,**/dist/**,**/.next/**,**/.wrangler/**' --format 'typescript,tsx'",
+    "format": "vp fmt",
+    "format:check": "vp fmt --check",
     "knip": "knip",
     "knip:production": "knip --production",
     "lint": "vp check",
@@ -24,7 +27,7 @@
     "typecheck": "pnpm --recursive --filter @blog/web --filter @blog/shared typecheck"
   },
   "devDependencies": {
-    "@perfectpan/lint-config": "github:PerfectPan/lint-config#v0.11.0",
+    "@perfectpan/lint-config": "github:PerfectPan/lint-config#v0.12.0",
     "@playwright/test": "^1.65.2",
     "@shadcn/lint": "^0.2.5",
     "typescript": "^7.0.2",

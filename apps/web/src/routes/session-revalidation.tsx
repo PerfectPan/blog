@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
-import { useRouter } from '@tanstack/react-router';
-import type { SessionUser } from '@blog/shared';
-import { getSessionUserServerFn } from '../lib/session-service.js';
-import { SESSION_CHANGED_KEY } from '../lib/session-user.js';
+import { useEffect } from "react";
+import { useRouter } from "@tanstack/react-router";
+import type { SessionUser } from "@blog/shared";
+import { getSessionUserServerFn } from "../lib/session-service.js";
+import { SESSION_CHANGED_KEY } from "../lib/session-user.js";
 
 export function SessionRevalidation({ sessionUser }: { sessionUser: SessionUser | null }) {
   const router = useRouter();
@@ -14,7 +14,7 @@ export function SessionRevalidation({ sessionUser }: { sessionUser: SessionUser 
     let refreshQueued = false;
     let lastChecked = Date.now();
     const check = async (force = false) => {
-      if (document.visibilityState !== 'visible' || !navigator.onLine) {
+      if (document.visibilityState !== "visible" || !navigator.onLine) {
         return;
       }
       if (checking) {
@@ -33,7 +33,7 @@ export function SessionRevalidation({ sessionUser }: { sessionUser: SessionUser 
           await router.invalidate();
         }
       } catch (error) {
-        console.error('[web] session revalidation failed', error);
+        console.error("[web] session revalidation failed", error);
       } finally {
         checking = false;
         if (refreshQueued && !cancelled) {
@@ -49,16 +49,16 @@ export function SessionRevalidation({ sessionUser }: { sessionUser: SessionUser 
         void check(true);
       }
     };
-    window.addEventListener('focus', onFocus);
-    document.addEventListener('visibilitychange', onFocus);
-    window.addEventListener('online', onOnline);
-    window.addEventListener('storage', onStorage);
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("storage", onStorage);
     return () => {
       cancelled = true;
-      window.removeEventListener('focus', onFocus);
-      document.removeEventListener('visibilitychange', onFocus);
-      window.removeEventListener('online', onOnline);
-      window.removeEventListener('storage', onStorage);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("storage", onStorage);
     };
   }, [identity, router]);
 

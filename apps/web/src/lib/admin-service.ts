@@ -1,10 +1,10 @@
-import { POST_VISIBILITIES, type PostVisibility } from '@blog/shared';
-import { createServerFn } from '@tanstack/react-start';
-import { z } from 'zod';
-import { getD1 } from './db.js';
-import { purgeArticleCache } from './page-cache.js';
-import { requireAdmin } from './session-guards.js';
-import { parseTagsColumn } from './tags.js';
+import { POST_VISIBILITIES, type PostVisibility } from "@blog/shared";
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { getD1 } from "./db.js";
+import { purgeArticleCache } from "./page-cache.js";
+import { requireAdmin } from "./session-guards.js";
+import { parseTagsColumn } from "./tags.js";
 
 export type AdminPost = {
   slug: string;
@@ -13,7 +13,7 @@ export type AdminPost = {
   body: string;
   visibility: PostVisibility;
   password: string;
-  status: 'draft' | 'published';
+  status: "draft" | "published";
   tags: string[];
   publishedAt: string;
 };
@@ -34,7 +34,7 @@ function rowToAdminPost(row: AdminRow): AdminPost {
   const tags = parseTagsColumn(row.tags);
   const visibility = (POST_VISIBILITIES as readonly string[]).includes(row.visibility)
     ? (row.visibility as PostVisibility)
-    : 'public';
+    : "public";
 
   return {
     slug: row.slug,
@@ -42,21 +42,21 @@ function rowToAdminPost(row: AdminRow): AdminPost {
     description: row.description,
     body: row.body,
     visibility,
-    password: row.password ?? '',
-    status: row.status === 'draft' ? 'draft' : 'published',
+    password: row.password ?? "",
+    status: row.status === "draft" ? "draft" : "published",
     tags,
     publishedAt: row.publishedAt
   };
 }
 
 /** Throws 401/403 if the caller is not an admin; used to guard admin routes. */
-export const ensureAdminServerFn = createServerFn({ method: 'GET' }).handler(async () => {
+export const ensureAdminServerFn = createServerFn({ method: "GET" }).handler(async () => {
   const sessionUser = await requireAdmin();
   return { sessionUser };
 });
 
 /** List every post (including drafts) for the admin table. */
-export const listAdminPostsServerFn = createServerFn({ method: 'GET' }).handler(async () => {
+export const listAdminPostsServerFn = createServerFn({ method: "GET" }).handler(async () => {
   await requireAdmin();
   const result = await getD1()
     .prepare('SELECT slug, title, description, body, visibility, password, status, tags, publishedAt FROM "post"')
@@ -66,7 +66,7 @@ export const listAdminPostsServerFn = createServerFn({ method: 'GET' }).handler(
 });
 
 /** Distinct tags across all posts, most-used first (for tag suggestions). */
-export const listPostTagsServerFn = createServerFn({ method: 'GET' }).handler(async () => {
+export const listPostTagsServerFn = createServerFn({ method: "GET" }).handler(async () => {
   await requireAdmin();
   const result = await getD1().prepare('SELECT tags FROM "post"').all<{ tags: string }>();
   const counts = new Map<string, number>();
@@ -83,7 +83,7 @@ export const listPostTagsServerFn = createServerFn({ method: 'GET' }).handler(as
   };
 });
 
-export const getAdminPostServerFn = createServerFn({ method: 'GET' })
+export const getAdminPostServerFn = createServerFn({ method: "GET" })
   .validator(z.object({ slug: z.string().min(1) }))
   .handler(async ({ data }) => {
     await requireAdmin();
@@ -101,23 +101,23 @@ const upsertSchema = z.object({
     .string()
     .min(1)
     .max(120)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug 只能是小写字母/数字/连字符'),
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "slug 只能是小写字母/数字/连字符"),
   title: z.string().min(1).max(200),
-  description: z.string().max(500).default(''),
-  body: z.string().default(''),
+  description: z.string().max(500).default(""),
+  body: z.string().default(""),
   visibility: z.enum(POST_VISIBILITIES),
-  password: z.string().max(200).default(''),
-  status: z.enum(['draft', 'published']),
+  password: z.string().max(200).default(""),
+  status: z.enum(["draft", "published"]),
   tags: z.array(z.string()).default([]),
   publishedAt: z.string().min(1)
 });
 
-export const upsertPostServerFn = createServerFn({ method: 'POST' })
+export const upsertPostServerFn = createServerFn({ method: "POST" })
   .validator(upsertSchema)
   .handler(async ({ data }) => {
     await requireAdmin();
     const now = new Date().toISOString();
-    const password = data.visibility === 'password' ? data.password : '';
+    const password = data.visibility === "password" ? data.password : "";
 
     await getD1()
       .prepare(
@@ -157,7 +157,7 @@ export const upsertPostServerFn = createServerFn({ method: 'POST' })
     return { ok: true, slug: data.slug };
   });
 
-export const deletePostServerFn = createServerFn({ method: 'POST' })
+export const deletePostServerFn = createServerFn({ method: "POST" })
   .validator(z.object({ slug: z.string().min(1) }))
   .handler(async ({ data }) => {
     await requireAdmin();

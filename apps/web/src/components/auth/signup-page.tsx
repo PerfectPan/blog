@@ -1,7 +1,7 @@
-import { authClient } from '../../lib/auth-client.js';
-import { AuthForm } from './auth-form';
-import { AuthField } from './auth-field';
-import { EmailPasswordFields } from './email-password-fields';
+import { authClient } from "../../lib/auth-client.js";
+import { AuthForm } from "./auth-form";
+import { AuthField } from "./auth-field";
+import { EmailPasswordFields } from "./email-password-fields";
 import {
   CHECKING_SESSION,
   CREATE_ACCOUNT,
@@ -10,14 +10,14 @@ import {
   NAME_LABEL,
   SIGN_UP_FAILED,
   SIGNUP_HINT
-} from '../../lib/i18n/messages.js';
-import { useState } from 'react';
-import { useAuthFormState } from './auth-session';
-import { Page } from '../layout/page';
+} from "../../lib/i18n/messages.js";
+import { useState } from "react";
+import { useAuthFormState } from "./auth-session";
+import { Page } from "../layout/page";
 
 export function SignupPage({ searchError }: { searchError?: string }) {
-  const [name, setName] = useState('');
-  const auth = useAuthFormState(searchError, '/account', CHECKING_SESSION);
+  const [name, setName] = useState("");
+  const auth = useAuthFormState(searchError, "/account", CHECKING_SESSION);
 
   if (auth.checking) {
     return auth.checking;
@@ -30,7 +30,7 @@ export function SignupPage({ searchError }: { searchError?: string }) {
         email: auth.email,
         password: auth.password,
         name,
-        callbackURL: '/account'
+        callbackURL: "/account"
       });
 
       if (result.error) {
@@ -43,25 +43,25 @@ export function SignupPage({ searchError }: { searchError?: string }) {
   return (
     <Page>
       <AuthForm
-        promptCommand='useradd --join'
+        promptCommand="useradd --join"
         hint={auth.t(SIGNUP_HINT)}
         hydrated={auth.hydrated}
         isPending={auth.isPending}
         setError={auth.setError}
         error={auth.error}
-        errorCallbackURL='/signup'
+        errorCallbackURL="/signup"
         githubFailMessage={GITHUB_SIGN_UP_FAILED}
         submitLabel={auth.isPending ? auth.t(CREATING) : auth.t(CREATE_ACCOUNT)}
         onEmailSubmit={onEmailSubmit}
         fields={
           <>
-            <AuthField id='name' type='text' label={NAME_LABEL} autoComplete='name' value={name} onChange={setName} />
+            <AuthField id="name" type="text" label={NAME_LABEL} autoComplete="name" value={name} onChange={setName} />
             <EmailPasswordFields
               email={auth.email}
               setEmail={auth.setEmail}
               password={auth.password}
               setPassword={auth.setPassword}
-              passwordAutoComplete='new-password'
+              passwordAutoComplete="new-password"
             />
           </>
         }

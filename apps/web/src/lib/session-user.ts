@@ -1,10 +1,10 @@
-import { useLoaderData, useRouter } from '@tanstack/react-router';
+import { useLoaderData, useRouter } from "@tanstack/react-router";
 
-export const SESSION_CHANGED_KEY = 'blog-session-changed';
+export const SESSION_CHANGED_KEY = "blog-session-changed";
 
 export function useSessionUser() {
   return useLoaderData({
-    from: '__root__',
+    from: "__root__",
     select: (data) => data.sessionUser,
     structuralSharing: true
   });

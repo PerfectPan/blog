@@ -1,7 +1,7 @@
-import { useLocale } from '../lib/i18n/context.js';
-import { PROJECTS, type Project } from '../lib/projects.js';
-import { Page } from './layout/page';
-import { Prompt } from './layout/prompt';
+import { useLocale } from "../lib/i18n/context.js";
+import { PROJECTS, type Project } from "../lib/projects.js";
+import { Page } from "./layout/page";
+import { Prompt } from "./layout/prompt";
 
 function sortProjects(projects: Project[]): Project[] {
   return [...projects].sort((a, b) => {
@@ -18,26 +18,26 @@ export function ProjectsPage() {
 
   return (
     <Page>
-      <Prompt user='perfectpan' host='blog' cwd='~/projects' />
+      <Prompt user="perfectpan" host="blog" cwd="~/projects" />
 
-      <div className='mt-3'>
+      <div className="mt-3">
         {projects.map((project) => (
-          <div key={project.name} className='border-b border-dashed border-border py-4 last:border-b-0'>
-            <div className='flex items-baseline justify-between gap-3'>
-              <span className='text-base font-semibold text-foreground'>{project.name}</span>
-              <span className='flex shrink-0 gap-3 [&_a]:text-xs [&_a]:text-primary [&_a:hover]:underline'>
-                <a href={project.repo} target='_blank' rel='noreferrer'>
+          <div key={project.name} className="border-b border-dashed border-border py-4 last:border-b-0">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-base font-semibold text-foreground">{project.name}</span>
+              <span className="flex shrink-0 gap-3 [&_a]:text-xs [&_a]:text-primary [&_a:hover]:underline">
+                <a href={project.repo} target="_blank" rel="noreferrer">
                   code ↗
                 </a>
                 {project.demo ? (
-                  <a href={project.demo} target='_blank' rel='noreferrer'>
-                    {project.demoLabel?.[locale] ?? 'demo'} ↗
+                  <a href={project.demo} target="_blank" rel="noreferrer">
+                    {project.demoLabel?.[locale] ?? "demo"} ↗
                   </a>
                 ) : null}
               </span>
             </div>
-            <p className='mt-1 text-sm leading-relaxed text-muted-foreground'>{project.description[locale]}</p>
-            <div className='mt-1.5 text-xs text-muted-foreground/60'>{project.tags.join(' · ')}</div>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{project.description[locale]}</p>
+            <div className="mt-1.5 text-xs text-muted-foreground/60">{project.tags.join(" · ")}</div>
           </div>
         ))}
       </div>

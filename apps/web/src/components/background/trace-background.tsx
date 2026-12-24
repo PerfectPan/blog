@@ -1,6 +1,6 @@
-import { useRouterState } from '@tanstack/react-router';
-import { useEffect, useRef } from 'react';
-import { createWave, DOT_PITCH } from './dot-wave';
+import { useRouterState } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
+import { createWave, DOT_PITCH } from "./dot-wave";
 
 /**
  * Site backdrop: branches that grow in from the viewport edges, after
@@ -185,8 +185,8 @@ function createGrower(cols: number, rows: number, wall: Wall) {
 function readColors() {
   const style = getComputedStyle(document.documentElement);
   return {
-    line: style.getPropertyValue('--muted-foreground').trim(),
-    node: style.getPropertyValue('--primary').trim()
+    line: style.getPropertyValue("--muted-foreground").trim(),
+    node: style.getPropertyValue("--primary").trim()
   };
 }
 
@@ -226,7 +226,7 @@ function paint(
 
 /** The content column's text box in px, or null when the route has none. */
 function measureColumn(): { left: number; right: number } | null {
-  const page = document.querySelector<HTMLElement>('[data-page]');
+  const page = document.querySelector<HTMLElement>("[data-page]");
   if (!page) {
     return null;
   }
@@ -249,18 +249,18 @@ export function TraceBackground() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
+    const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) {
       return;
     }
 
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frame = 0;
     let dpr = 1;
     // Redraws the current mode in the current palette (theme toggle).
     let repaint = () => {};
     // What the current drawing was grown for; a change regrows it.
-    let key = '';
+    let key = "";
 
     const clear = () => {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -274,7 +274,7 @@ export function TraceBackground() {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       clear();
-      canvas.style.maskImage = '';
+      canvas.style.maskImage = "";
       repaint = clear;
       if (!column) {
         return;
@@ -380,7 +380,7 @@ export function TraceBackground() {
     const observer = new MutationObserver(() => repaint());
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['class']
+      attributeFilter: ["class"]
     });
 
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -388,13 +388,13 @@ export function TraceBackground() {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(sync, 200);
     };
-    window.addEventListener('resize', onResize);
+    window.addEventListener("resize", onResize);
 
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(resizeTimer);
       observer.disconnect();
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener("resize", onResize);
       syncRef.current = () => {};
     };
   }, []);
@@ -404,5 +404,5 @@ export function TraceBackground() {
     syncRef.current();
   }, [resolvedHref]);
 
-  return <canvas ref={canvasRef} className='pointer-events-none fixed top-0 left-0 -z-10 h-lvh w-full' />;
+  return <canvas ref={canvasRef} className="pointer-events-none fixed top-0 left-0 -z-10 h-lvh w-full" />;
 }

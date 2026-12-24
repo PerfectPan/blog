@@ -1,15 +1,15 @@
-import { createFileRoute, getRouteApi } from '@tanstack/react-router';
-import { HomePage } from '../components/home.js';
-import { getBlogListServerFn } from '../lib/blog-service.js';
+import { createFileRoute, getRouteApi } from "@tanstack/react-router";
+import { HomePage } from "../components/home.js";
+import { getBlogListServerFn } from "../lib/blog-service.js";
 
-const routeApi = getRouteApi('/');
+const routeApi = getRouteApi("/");
 
 function HomeRoute() {
   const { posts, total } = routeApi.useLoaderData();
   return <HomePage posts={posts} total={total} />;
 }
 
-export const Route = createFileRoute('/')({
+export const Route = createFileRoute("/")({
   head: () => ({
     meta: [{ title: "Home | PerfectPan's Blog" }]
   }),

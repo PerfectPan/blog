@@ -4,7 +4,7 @@ export function AuthError({ error }: { error: string | null }) {
     return null;
   }
   return (
-    <p role='alert' className='my-2.5 text-sm text-destructive'>
+    <p role="alert" className="my-2.5 text-sm text-destructive">
       {error}
     </p>
   );

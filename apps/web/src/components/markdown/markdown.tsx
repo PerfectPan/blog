@@ -1,11 +1,11 @@
-import { Check, Copy } from 'lucide-react';
-import type { ReactNode } from 'react';
-import ReactMarkdown from 'react-markdown';
-import rehypeKatex from 'rehype-katex';
-import remarkGfm from 'remark-gfm';
-import remarkMath from 'remark-math';
-import { useT } from '../../lib/i18n/context.js';
-import { COPIED_LABEL, COPY_ARIA, COPY_LABEL } from '../../lib/i18n/messages.js';
+import { Check, Copy } from "lucide-react";
+import type { ReactNode } from "react";
+import ReactMarkdown from "react-markdown";
+import rehypeKatex from "rehype-katex";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import { useT } from "../../lib/i18n/context.js";
+import { COPIED_LABEL, COPY_ARIA, COPY_LABEL } from "../../lib/i18n/messages.js";
 
 type MarkdownProps = {
   content: string;
@@ -13,28 +13,28 @@ type MarkdownProps = {
 
 /** Class names for the code block chrome + inline code. */
 const CODE_CLASSES = {
-  wrap: 'group relative my-4.5 group relative',
-  copy: 'absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 rounded border border-border bg-secondary px-2 py-0.5 text-xs text-muted-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 [@media(not_(hover:hover))]:opacity-75',
-  pre: 'shiki th-pre w-full overflow-x-auto',
-  inline: 'md-inline'
+  wrap: "group relative my-4.5 group relative",
+  copy: "absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 rounded border border-border bg-secondary px-2 py-0.5 text-xs text-muted-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 [@media(not_(hover:hover))]:opacity-75",
+  pre: "shiki th-pre w-full overflow-x-auto",
+  inline: "md-inline"
 };
 
 /** Flatten react-markdown children (string | array | element) to plain text
  *  for heading ids — headings with inline code/bold still get a usable id. */
 function flattenText(node: ReactNode): string {
-  if (node == null || typeof node === 'boolean') {
-    return '';
+  if (node == null || typeof node === "boolean") {
+    return "";
   }
-  if (typeof node === 'string' || typeof node === 'number') {
+  if (typeof node === "string" || typeof node === "number") {
     return String(node);
   }
   if (Array.isArray(node)) {
-    return node.map(flattenText).join('');
+    return node.map(flattenText).join("");
   }
-  if (typeof node === 'object' && 'props' in node) {
+  if (typeof node === "object" && "props" in node) {
     return flattenText((node as { props?: { children?: ReactNode } }).props?.children);
   }
-  return '';
+  return "";
 }
 
 /**
@@ -64,26 +64,26 @@ export function Markdown({ content }: MarkdownProps) {
           const id = flattenText(children);
 
           return (
-            <h2 id={id} className='scroll-mt-20'>
+            <h2 id={id} className="scroll-mt-20">
               <a href={`#${id}`}>{children}</a>
             </h2>
           );
         },
         p: ({ children }) => <p>{children}</p>,
         a: ({ href, children }) => (
-          <a href={href} target='_blank' rel='noreferrer'>
+          <a href={href} target="_blank" rel="noreferrer">
             {children}
           </a>
         ),
-        strong: ({ children }) => <b className='font-bold'>{children}</b>,
+        strong: ({ children }) => <b className="font-bold">{children}</b>,
         ul: ({ children }) => <ul>{children}</ul>,
         pre: ({ children }) => (
           <div className={CODE_CLASSES.wrap}>
-            <button type='button' data-md-copy='' aria-label={t(COPY_ARIA)} className={CODE_CLASSES.copy}>
-              <Copy size={12} className='md-copy-icon' aria-hidden='true' />
-              <Check size={12} className='md-check-icon' aria-hidden='true' />
-              <span className='md-copy-label'>{t(COPY_LABEL)}</span>
-              <span className='md-copied-label'>{t(COPIED_LABEL)}</span>
+            <button type="button" data-md-copy="" aria-label={t(COPY_ARIA)} className={CODE_CLASSES.copy}>
+              <Copy size={12} className="md-copy-icon" aria-hidden="true" />
+              <Check size={12} className="md-check-icon" aria-hidden="true" />
+              <span className="md-copy-label">{t(COPY_LABEL)}</span>
+              <span className="md-copied-label">{t(COPIED_LABEL)}</span>
             </button>
             <pre className={CODE_CLASSES.pre}>{children}</pre>
           </div>
@@ -94,7 +94,7 @@ export function Markdown({ content }: MarkdownProps) {
           // Without this, a whole code block falls into the inline-code
           // style whose border renders under EVERY line box.
           const isBlock =
-            /language-/.test(className ?? '') || (typeof children === 'string' && children.includes('\n'));
+            /language-/.test(className ?? "") || (typeof children === "string" && children.includes("\n"));
           return isBlock ? (
             <code className={className}>{children}</code>
           ) : (

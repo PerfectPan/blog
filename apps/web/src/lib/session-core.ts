@@ -1,7 +1,7 @@
-import { isLocale, type Locale, type Role, type SessionUser } from '@blog/shared';
-import { auth } from './auth.js';
-import { getD1 } from './db.js';
-import { getWebEnv } from './env.js';
+import { isLocale, type Locale, type Role, type SessionUser } from "@blog/shared";
+import { auth } from "./auth.js";
+import { getD1 } from "./db.js";
+import { getWebEnv } from "./env.js";
 
 type BetterAuthSession = {
   user?: {
@@ -25,7 +25,7 @@ async function maybePromoteFirstAdmin(sessionUser: SessionUser): Promise<Session
     const db = getD1();
     const adminRow = await db
       .prepare('SELECT COUNT(*) AS count FROM "user" WHERE "role" = ?')
-      .bind('admin')
+      .bind("admin")
       .first<{ count: number }>();
 
     const count = Number(adminRow?.count ?? 0);
@@ -33,11 +33,11 @@ async function maybePromoteFirstAdmin(sessionUser: SessionUser): Promise<Session
       return sessionUser;
     }
 
-    await db.prepare('UPDATE "user" SET "role" = ? WHERE "id" = ?').bind('admin', sessionUser.id).run();
+    await db.prepare('UPDATE "user" SET "role" = ? WHERE "id" = ?').bind("admin", sessionUser.id).run();
 
-    return { ...sessionUser, role: 'admin' };
+    return { ...sessionUser, role: "admin" };
   } catch (error) {
-    console.error('[web] promote-first-admin skipped', error);
+    console.error("[web] promote-first-admin skipped", error);
     return sessionUser;
   }
 }
@@ -56,7 +56,7 @@ async function readUserLocale(userId: string): Promise<Locale | null> {
       .first<{ locale: string | null }>();
     return isLocale(row?.locale) ? row.locale : null;
   } catch (error) {
-    console.error('[web] read user locale failed', error);
+    console.error("[web] read user locale failed", error);
     return null;
   }
 }
@@ -73,7 +73,7 @@ async function readSessionUser(request?: Request | null): Promise<SessionUser | 
     })) as BetterAuthSession;
   } catch (error) {
     // If auth storage is unavailable, keep request flow alive as guest.
-    console.error('[web] getSession failed, fallback to guest session', error);
+    console.error("[web] getSession failed, fallback to guest session", error);
     return null;
   }
 
@@ -85,9 +85,9 @@ async function readSessionUser(request?: Request | null): Promise<SessionUser | 
   const sessionUser: SessionUser = {
     id: user.id,
     email: user.email,
-    name: user.name ?? '',
+    name: user.name ?? "",
     emailVerified: user.emailVerified ?? false,
-    role: user.role ?? 'member',
+    role: user.role ?? "member",
     locale: await readUserLocale(user.id)
   };
 

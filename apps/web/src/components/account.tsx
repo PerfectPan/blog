@@ -1,7 +1,7 @@
-import { useNavigate } from '@tanstack/react-router';
-import { useCallback, useEffect, useState, useTransition } from 'react';
-import { authClient } from '../lib/auth-client.js';
-import { useLocale, useT } from '../lib/i18n/context.js';
+import { useNavigate } from "@tanstack/react-router";
+import { useCallback, useEffect, useState, useTransition } from "react";
+import { authClient } from "../lib/auth-client.js";
+import { useLocale, useT } from "../lib/i18n/context.js";
 import {
   authErrorMessage,
   EMAIL_NOT_VERIFIED,
@@ -20,18 +20,18 @@ import {
   UNLINK_GITHUB_FAILED,
   VERIFICATION_SENT,
   VERIFY_EMAIL_HINT
-} from '../lib/i18n/messages.js';
-import { useSessionUser } from '../lib/session-user.js';
-import { ConfirmDialog } from './layout/confirm-dialog';
-import { Page } from './layout/page';
-import { Prompt } from './layout/prompt';
+} from "../lib/i18n/messages.js";
+import { useSessionUser } from "../lib/session-user.js";
+import { ConfirmDialog } from "./layout/confirm-dialog";
+import { Page } from "./layout/page";
+import { Prompt } from "./layout/prompt";
 
 type LinkedAccount = { providerId: string; accountId: string };
 
 const BTN_PRIMARY =
-  'cursor-pointer rounded-lg border border-primary bg-primary px-3.5 py-1.75 text-sm text-primary-foreground transition duration-100 hover:brightness-95';
+  "cursor-pointer rounded-lg border border-primary bg-primary px-3.5 py-1.75 text-sm text-primary-foreground transition duration-100 hover:brightness-95";
 const BTN_SECONDARY =
-  'cursor-pointer rounded-lg border border-border bg-secondary px-3.5 py-1.75 text-sm text-foreground transition-[border-color,color] duration-100 hover:border-primary hover:text-primary';
+  "cursor-pointer rounded-lg border border-border bg-secondary px-3.5 py-1.75 text-sm text-foreground transition-[border-color,color] duration-100 hover:border-primary hover:text-primary";
 
 /** Signed-in account page: who you are, and link / unlink GitHub sign-in. */
 export function AccountPage({ searchError }: { searchError?: string }) {
@@ -60,7 +60,7 @@ export function AccountPage({ searchError }: { searchError?: string }) {
 
   useEffect(() => {
     if (!user) {
-      void navigate({ to: '/login', replace: true });
+      void navigate({ to: "/login", replace: true });
     }
   }, [navigate, user]);
 
@@ -75,11 +75,11 @@ export function AccountPage({ searchError }: { searchError?: string }) {
       <Page>
         {error ? (
           <>
-            <p role='alert' className='my-2.5 text-sm text-destructive'>
+            <p role="alert" className="my-2.5 text-sm text-destructive">
               {error}
             </p>
             <button
-              type='button'
+              type="button"
               className={BTN_SECONDARY}
               disabled={isPending}
               onClick={() => {
@@ -91,25 +91,25 @@ export function AccountPage({ searchError }: { searchError?: string }) {
             </button>
           </>
         ) : (
-          <p className='text-muted-foreground/60'># checking session…</p>
+          <p className="text-muted-foreground/60"># checking session…</p>
         )}
       </Page>
     );
   }
 
-  const github = accounts.find((account) => account.providerId === 'github');
-  const hasPassword = accounts.some((account) => account.providerId === 'credential');
+  const github = accounts.find((account) => account.providerId === "github");
+  const hasPassword = accounts.some((account) => account.providerId === "credential");
 
   return (
     <Page>
-      <Prompt user={user.role} host='perfectpan.org' cwd='~ %' typed>
+      <Prompt user={user.role} host="perfectpan.org" cwd="~ %" typed>
         id
       </Prompt>
-      <dl className='mt-2 grid max-w-105 grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm [&_dt]:text-muted-foreground'>
+      <dl className="mt-2 grid max-w-105 grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm [&_dt]:text-muted-foreground">
         <dt>email</dt>
-        <dd className='min-w-0 break-all'>
-          {user.email}{' '}
-          <span className={user.emailVerified ? 'text-muted-foreground' : 'text-destructive'}>
+        <dd className="min-w-0 break-all">
+          {user.email}{" "}
+          <span className={user.emailVerified ? "text-muted-foreground" : "text-destructive"}>
             ({user.emailVerified ? t(EMAIL_VERIFIED) : t(EMAIL_NOT_VERIFIED)})
           </span>
         </dd>
@@ -121,10 +121,10 @@ export function AccountPage({ searchError }: { searchError?: string }) {
         <dd>{github ? t(GITHUB_LINKED, { accountId: github.accountId }) : t(GITHUB_NOT_LINKED)}</dd>
       </dl>
       {user.emailVerified ? null : (
-        <div className='mt-4'>
-          <p className='mb-1 text-xs text-muted-foreground/60'># {t(VERIFY_EMAIL_HINT)}</p>
+        <div className="mt-4">
+          <p className="mb-1 text-xs text-muted-foreground/60"># {t(VERIFY_EMAIL_HINT)}</p>
           <button
-            type='button'
+            type="button"
             className={BTN_SECONDARY}
             disabled={isPending}
             onClick={() => {
@@ -133,7 +133,7 @@ export function AccountPage({ searchError }: { searchError?: string }) {
               startTransition(async () => {
                 const result = await authClient.sendVerificationEmail({
                   email: user.email,
-                  callbackURL: '/account'
+                  callbackURL: "/account"
                 });
                 if (result.error) {
                   setError(result.error.message ?? t(SEND_VERIFICATION_FAILED));
@@ -147,30 +147,30 @@ export function AccountPage({ searchError }: { searchError?: string }) {
           </button>
         </div>
       )}
-      <p className='mb-1 mt-4 text-xs text-muted-foreground/60'>
+      <p className="mb-1 mt-4 text-xs text-muted-foreground/60">
         {github ? `# ${t(GITHUB_LINKED_HINT)}` : `# ${t(GITHUB_NOT_LINKED_HINT)}`}
       </p>
-      <div className='mt-4 flex flex-wrap gap-3'>
+      <div className="mt-4 flex flex-wrap gap-3">
         {github ? (
           // Better Auth refuses to unlink the last sign-in method, so the
           // button only shows when a password is there to fall back on.
           hasPassword ? (
-            <button type='button' className={BTN_SECONDARY} disabled={isPending} onClick={() => setUnlinkOpen(true)}>
+            <button type="button" className={BTN_SECONDARY} disabled={isPending} onClick={() => setUnlinkOpen(true)}>
               unlink github
             </button>
           ) : null
         ) : (
           <button
-            type='button'
+            type="button"
             className={BTN_PRIMARY}
             disabled={isPending}
             onClick={() => {
               setError(null);
               startTransition(async () => {
                 const result = await authClient.linkSocial({
-                  provider: 'github',
-                  callbackURL: '/account',
-                  errorCallbackURL: '/account'
+                  provider: "github",
+                  callbackURL: "/account",
+                  errorCallbackURL: "/account"
                 });
                 if (result.error) {
                   setError(result.error.message ?? t(LINK_GITHUB_FAILED));
@@ -183,21 +183,21 @@ export function AccountPage({ searchError }: { searchError?: string }) {
         )}
       </div>
       {notice ? (
-        <p role='status' className='my-2.5 text-sm text-muted-foreground'>
+        <p role="status" className="my-2.5 text-sm text-muted-foreground">
           {notice}
         </p>
       ) : null}
       {error ? (
-        <p role='alert' className='my-2.5 text-sm text-destructive'>
+        <p role="alert" className="my-2.5 text-sm text-destructive">
           {error}
         </p>
       ) : null}
       <ConfirmDialog
         open={unlinkOpen}
         onOpenChange={setUnlinkOpen}
-        command='unlink github'
+        command="unlink github"
         description={t(UNLINK_CONFIRM_DESCRIPTION)}
-        confirmLabel='unlink'
+        confirmLabel="unlink"
         pending={isPending}
         onConfirm={() => {
           if (!github) {

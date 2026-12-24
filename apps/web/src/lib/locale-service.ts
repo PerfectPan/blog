@@ -1,9 +1,9 @@
-import { LOCALES, type Locale } from '@blog/shared';
-import { createServerFn } from '@tanstack/react-start';
-import { getRequest } from '@tanstack/react-start/server';
-import { z } from 'zod';
-import { getD1 } from './db.js';
-import { getSessionUserFromRequest } from './session-core.js';
+import { LOCALES, type Locale } from "@blog/shared";
+import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { getD1 } from "./db.js";
+import { getSessionUserFromRequest } from "./session-core.js";
 
 /**
  * UI-language preference storage (interface i18n, zh default + en).
@@ -18,13 +18,13 @@ import { getSessionUserFromRequest } from './session-core.js';
  *  a guest (or a forged RPC call without cookies) gets rejected here, and a
  *  signed-in user can only ever update their own row (id comes from the
  *  session, never from client input). */
-export const setLocaleServerFn = createServerFn({ method: 'POST' })
+export const setLocaleServerFn = createServerFn({ method: "POST" })
   .validator(z.object({ locale: z.enum(LOCALES) }))
   .handler(async ({ data }) => {
     const request = getRequest();
     const sessionUser = await getSessionUserFromRequest(request);
     if (!sessionUser) {
-      throw new Error('未登录，无法保存语言偏好');
+      throw new Error("未登录，无法保存语言偏好");
     }
 
     const locale: Locale = data.locale;

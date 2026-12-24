@@ -1,34 +1,34 @@
-'use client';
+"use client";
 
-import { Monitor, Moon, Sun } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
-import { useT } from '../../lib/i18n/context.js';
-import { SWITCH_MODE_ARIA, THEME_LABEL } from '../../lib/i18n/messages.js';
-import { TOOL_BTN } from './term';
+import { Monitor, Moon, Sun } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { useT } from "../../lib/i18n/context.js";
+import { SWITCH_MODE_ARIA, THEME_LABEL } from "../../lib/i18n/messages.js";
+import { TOOL_BTN } from "./term";
 
 type ViewTransitionLike = {
   finished: Promise<void>;
 };
 
-type ViewTransitionDocument = Omit<Document, 'startViewTransition'> & {
+type ViewTransitionDocument = Omit<Document, "startViewTransition"> & {
   // Optional: older browsers lack the API, so the runtime guard stays live.
   startViewTransition?: (cb: () => void) => ViewTransitionLike;
 };
 
 /** User intent, persisted in localStorage. Absent key = follow the system. */
-type ThemePref = 'light' | 'dark' | 'system';
+type ThemePref = "light" | "dark" | "system";
 
-const THEME_KEY = 'blog-theme';
-const DARK_QUERY = '(prefers-color-scheme: dark)';
-const PREFS: ThemePref[] = ['light', 'dark', 'system'];
+const THEME_KEY = "blog-theme";
+const DARK_QUERY = "(prefers-color-scheme: dark)";
+const PREFS: ThemePref[] = ["light", "dark", "system"];
 
 function readStoredPref(): ThemePref {
   try {
     const raw = localStorage.getItem(THEME_KEY);
-    return PREFS.includes(raw as ThemePref) ? (raw as ThemePref) : 'system';
+    return PREFS.includes(raw as ThemePref) ? (raw as ThemePref) : "system";
   } catch {
-    return 'system';
+    return "system";
   }
 }
 
@@ -38,13 +38,13 @@ export function DarkMode() {
   // sync lands, the class-sync effect is gated OFF: the boot script in
   // __root already painted the right palette, and re-asserting the not-yet-
   // synced default here would flash light for a frame.
-  const [pref, setPref] = useState<ThemePref>('system');
+  const [pref, setPref] = useState<ThemePref>("system");
   const [systemDark, setSystemDark] = useState(false);
   const [synced, setSynced] = useState(false);
   const t = useT();
   const ref = useRef<HTMLButtonElement>(null);
 
-  const isDarkMode = pref === 'dark' || (pref === 'system' && systemDark);
+  const isDarkMode = pref === "dark" || (pref === "system" && systemDark);
 
   useEffect(() => {
     setPref(readStoredPref());
@@ -54,8 +54,8 @@ export function DarkMode() {
     const onMedia = (event: MediaQueryListEvent) => {
       setSystemDark(event.matches);
     };
-    media.addEventListener('change', onMedia);
-    return () => media.removeEventListener('change', onMedia);
+    media.addEventListener("change", onMedia);
+    return () => media.removeEventListener("change", onMedia);
   }, []);
 
   useEffect(() => {
@@ -65,8 +65,8 @@ export function DarkMode() {
     // The terminal theme carries its own dark palette via html.dark custom
     // properties. Keep the browser-chrome theme-color meta in sync with the
     // surface color.
-    document.documentElement.classList.toggle('dark', isDarkMode);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDarkMode ? '#0a0f14' : '#ffffff');
+    document.documentElement.classList.toggle("dark", isDarkMode);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isDarkMode ? "#0a0f14" : "#ffffff");
   }, [isDarkMode, synced]);
 
   const applyPref = (next: ThemePref) => {
@@ -82,7 +82,7 @@ export function DarkMode() {
     const next = PREFS[(PREFS.indexOf(pref) + 1) % PREFS.length] as ThemePref;
     const doc = document as ViewTransitionDocument;
 
-    if (!ref.current || !doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!ref.current || !doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       applyPref(next);
       return;
     }
@@ -112,28 +112,28 @@ export function DarkMode() {
     const radiusRef = Math.hypot(window.innerWidth, window.innerHeight) / Math.SQRT2;
     const rp = (maxRadius / radiusRef) * 100;
 
-    let styleEl = document.getElementById('vt-dark-reveal-keyframes') as HTMLStyleElement | null;
+    let styleEl = document.getElementById("vt-dark-reveal-keyframes") as HTMLStyleElement | null;
     if (!styleEl) {
-      styleEl = document.createElement('style');
-      styleEl.id = 'vt-dark-reveal-keyframes';
+      styleEl = document.createElement("style");
+      styleEl.id = "vt-dark-reveal-keyframes";
       document.head.appendChild(styleEl);
     }
     styleEl.textContent = `@keyframes dark-mode-reveal{from{clip-path:circle(0% at ${xp}% ${yp}%)}to{clip-path:circle(${rp}% at ${xp}% ${yp}%)}}`;
-    document.documentElement.classList.add('vt-dark-reveal');
+    document.documentElement.classList.add("vt-dark-reveal");
 
     const transition = doc.startViewTransition(() => {
       flushSync(() => {
         applyPref(next);
       });
     });
-    transition.finished.catch(() => {}).finally(() => document.documentElement.classList.remove('vt-dark-reveal'));
+    transition.finished.catch(() => {}).finally(() => document.documentElement.classList.remove("vt-dark-reveal"));
   };
 
   const next = PREFS[(PREFS.indexOf(pref) + 1) % PREFS.length] as ThemePref;
 
   return (
     <button
-      type='button'
+      type="button"
       ref={ref}
       aria-label={t(SWITCH_MODE_ARIA, {
         next: t(THEME_LABEL, { pref: next }),
@@ -142,8 +142,8 @@ export function DarkMode() {
       className={TOOL_BTN}
       onClick={onTrigger}
     >
-      {pref === 'light' ? <Sun size={15} /> : pref === 'dark' ? <Moon size={15} /> : <Monitor size={15} />}
-      <span className='hidden md:inline'>{t(THEME_LABEL, { pref: pref })}</span>
+      {pref === "light" ? <Sun size={15} /> : pref === "dark" ? <Moon size={15} /> : <Monitor size={15} />}
+      <span className="hidden md:inline">{t(THEME_LABEL, { pref: pref })}</span>
     </button>
   );
 }

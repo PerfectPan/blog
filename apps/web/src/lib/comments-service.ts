@@ -10,16 +10,16 @@ import {
   ROLES,
   type Role,
   type SessionUser
-} from '@blog/shared';
-import { createServerFn } from '@tanstack/react-start';
-import { getRequest } from '@tanstack/react-start/server';
-import { z } from 'zod';
-import { getPostVisibilityBySlug } from './content-service.js';
-import { getD1 } from './db.js';
-import { renderCommentHtml } from './markdown-html.js';
-import { getSessionUserFromRequest } from './session-core.js';
-import { requireAdmin, requireSession } from './session-guards.js';
-import { isUnlockCookieValid, parseCookies } from './unlock-cookie.js';
+} from "@blog/shared";
+import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { getPostVisibilityBySlug } from "./content-service.js";
+import { getD1 } from "./db.js";
+import { renderCommentHtml } from "./markdown-html.js";
+import { getSessionUserFromRequest } from "./session-core.js";
+import { requireAdmin, requireSession } from "./session-guards.js";
+import { isUnlockCookieValid, parseCookies } from "./unlock-cookie.js";
 
 /**
  * Self-hosted comments (see docs/architecture/overview.md §2).
@@ -50,10 +50,10 @@ async function canViewerAccessPostSlug(slug: string, sessionUser: SessionUser | 
   }
 
   let unlocked = false;
-  if (visibility === 'password') {
+  if (visibility === "password") {
     const request = getRequest();
-    const cookies = parseCookies(request.headers.get('cookie'));
-    unlocked = sessionUser?.role === 'admin' || isUnlockCookieValid(slug, cookies[getUnlockCookieName(slug)]);
+    const cookies = parseCookies(request.headers.get("cookie"));
+    unlocked = sessionUser?.role === "admin" || isUnlockCookieValid(slug, cookies[getUnlockCookieName(slug)]);
   }
 
   return canAccessComments(visibility, sessionUser?.role ?? null, unlocked);
@@ -73,11 +73,11 @@ type CommentRow = {
 };
 
 function normalizeStatus(value: string): CommentStatus {
-  return (COMMENT_STATUSES as readonly string[]).includes(value) ? (value as CommentStatus) : 'visible';
+  return (COMMENT_STATUSES as readonly string[]).includes(value) ? (value as CommentStatus) : "visible";
 }
 
 function normalizeRole(value: string | null): Role {
-  return (ROLES as readonly string[]).includes(value ?? '') ? (value as Role) : 'member';
+  return (ROLES as readonly string[]).includes(value ?? "") ? (value as Role) : "member";
 }
 
 function toComment(row: CommentRow, sessionUser: SessionUser | null): Comment {
@@ -92,7 +92,7 @@ function toComment(row: CommentRow, sessionUser: SessionUser | null): Comment {
     parentId: row.parentId,
     status: normalizeStatus(row.status),
     author: {
-      name: row.authorName ?? '匿名',
+      name: row.authorName ?? "匿名",
       image: row.authorImage ?? null,
       role: normalizeRole(row.authorRole)
     },
@@ -129,7 +129,7 @@ const getCommentsInput = z.object({
 });
 
 /** First page (or a deeper page) of threaded comments for a post. */
-export const getCommentsServerFn = createServerFn({ method: 'GET' })
+export const getCommentsServerFn = createServerFn({ method: "GET" })
   .validator(getCommentsInput)
   .handler(async ({ data }) => {
     const request = getRequest();
@@ -139,7 +139,7 @@ export const getCommentsServerFn = createServerFn({ method: 'GET' })
       return { comments: [] as CommentThread[], total: 0, hasMore: false };
     }
 
-    const isAdmin = sessionUser?.role === 'admin';
+    const isAdmin = sessionUser?.role === "admin";
     const db = getD1();
 
     const topResult = await db
@@ -161,7 +161,7 @@ export const getCommentsServerFn = createServerFn({ method: 'GET' })
     const repliesByParent = new Map<string, CommentRow[]>();
     if (topRows.length > 0) {
       const ids = topRows.map((row) => row.id);
-      const placeholders = ids.map(() => '?').join(',');
+      const placeholders = ids.map(() => "?").join(",");
       const replySql = `
         SELECT ${COMMENT_COLUMNS}
         FROM "comment" c LEFT JOIN "user" u ON u."id" = c."userId"
@@ -172,11 +172,11 @@ export const getCommentsServerFn = createServerFn({ method: 'GET' })
         .bind(...ids)
         .all<CommentRow>();
       for (const row of replyResult.results) {
-        const list = repliesByParent.get(row.parentId ?? '');
+        const list = repliesByParent.get(row.parentId ?? "");
         if (list) {
           list.push(row);
         } else {
-          repliesByParent.set(row.parentId ?? '', [row]);
+          repliesByParent.set(row.parentId ?? "", [row]);
         }
       }
     }
@@ -199,17 +199,17 @@ const createCommentInput = z.object({
   body: z
     .string()
     .max(COMMENT_BODY_MAX)
-    .refine((s) => s.trim().length >= 1, { message: '评论不能为空' })
+    .refine((s) => s.trim().length >= 1, { message: "评论不能为空" })
 });
 
 /** Post a comment (top-level if no parentId, else a one-level reply). */
-export const createCommentServerFn = createServerFn({ method: 'POST' })
+export const createCommentServerFn = createServerFn({ method: "POST" })
   .validator(createCommentInput)
   .handler(async ({ data }) => {
     const sessionUser = await requireSession();
 
     if (!(await canViewerAccessPostSlug(data.slug, sessionUser))) {
-      throw new Error('无权在该文章评论');
+      throw new Error("无权在该文章评论");
     }
 
     const db = getD1();
@@ -222,8 +222,8 @@ export const createCommentServerFn = createServerFn({ method: 'POST' })
         .prepare('SELECT "slug", "parentId", "status" FROM "comment" WHERE "id" = ?')
         .bind(data.parentId)
         .first<{ slug: string; parentId: string | null; status: string }>();
-      if (!parent || parent.slug !== data.slug || parent.parentId !== null || parent.status !== 'visible') {
-        throw new Error('回复目标无效');
+      if (!parent || parent.slug !== data.slug || parent.parentId !== null || parent.status !== "visible") {
+        throw new Error("回复目标无效");
       }
     }
 
@@ -249,7 +249,7 @@ export const createCommentServerFn = createServerFn({ method: 'POST' })
         sessionUser.id,
         data.parentId ?? null,
         data.body,
-        'visible',
+        "visible",
         now,
         now,
         sessionUser.id,
@@ -258,7 +258,7 @@ export const createCommentServerFn = createServerFn({ method: 'POST' })
       .run();
 
     if (insertResult.meta.changes !== 1) {
-      throw new Error('评论太快了，请稍后再试');
+      throw new Error("评论太快了，请稍后再试");
     }
 
     const userRow = await db
@@ -273,9 +273,9 @@ export const createCommentServerFn = createServerFn({ method: 'POST' })
       bodyHtml: renderCommentHtml(data.body),
       createdAt: now,
       parentId: data.parentId ?? null,
-      status: 'visible',
+      status: "visible",
       author: {
-        name: userRow?.name ?? '匿名',
+        name: userRow?.name ?? "匿名",
         image: userRow?.image ?? null,
         role: sessionUser.role
       },
@@ -287,7 +287,7 @@ export const createCommentServerFn = createServerFn({ method: 'POST' })
 const deleteCommentInput = z.object({ id: z.string().min(1) });
 
 /** Hard-delete a comment. The author or an admin may do this. */
-export const deleteCommentServerFn = createServerFn({ method: 'POST' })
+export const deleteCommentServerFn = createServerFn({ method: "POST" })
   .validator(deleteCommentInput)
   .handler(async ({ data }) => {
     const sessionUser = await requireSession();
@@ -298,17 +298,17 @@ export const deleteCommentServerFn = createServerFn({ method: 'POST' })
       .bind(data.id)
       .first<{ userId: string; slug: string }>();
     if (!row) {
-      throw new Error('评论不存在');
+      throw new Error("评论不存在");
     }
     if (!canManageComment(row.userId, sessionUser)) {
-      throw new Error('无权删除该评论');
+      throw new Error("无权删除该评论");
     }
     // §4: re-check the post's visibility too. The author must still be allowed
     // to read the post — server fns are RPC-reachable, so the route gate alone
     // isn't enough (a post raised to admin-only after a comment was left must
     // not be mutated over RPC by someone who can no longer read it).
     if (!(await canViewerAccessPostSlug(row.slug, sessionUser))) {
-      throw new Error('无权删除该评论');
+      throw new Error("无权删除该评论");
     }
 
     // Cascade: deleting a top-level comment also removes its replies, so they
@@ -323,7 +323,7 @@ const setCommentStatusInput = z.object({
 });
 
 /** Soft-moderate a comment (hide / mark spam / restore). Admin only. */
-export const setCommentStatusServerFn = createServerFn({ method: 'POST' })
+export const setCommentStatusServerFn = createServerFn({ method: "POST" })
   .validator(setCommentStatusInput)
   .handler(async ({ data }) => {
     await requireAdmin();
@@ -341,7 +341,7 @@ const listCommentsInput = z.object({
 });
 
 /** Every comment (newest-first) for the admin moderation view. Admin only. */
-export const listCommentsServerFn = createServerFn({ method: 'GET' })
+export const listCommentsServerFn = createServerFn({ method: "GET" })
   .validator(listCommentsInput)
   .handler(async ({ data }) => {
     const sessionUser = await requireAdmin();

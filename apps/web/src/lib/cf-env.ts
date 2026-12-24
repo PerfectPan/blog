@@ -1,4 +1,4 @@
-import { env } from 'cloudflare:workers';
+import { env } from "cloudflare:workers";
 
 /** Reads a required Cloudflare Worker binding declared in `wrangler.jsonc`. */
 export function getEnvBinding<T>(name: string, kind: string, configKey: string): T {

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
 /**
  * The single content container for every terminal-skin page. Owns the page
@@ -12,11 +12,11 @@ export function Page({ children, className }: { children: ReactNode; className?:
     <div
       // Marks the content column for the site backdrop (trace-background.tsx),
       // which keeps its traces out of this box.
-      data-page=''
+      data-page=""
       className={
         className
           ? `mx-auto w-full max-w-220 px-5.5 pt-6.5 pb-11.5 min-[640px]:max-[1100px]:px-11 ${className}`
-          : 'mx-auto w-full max-w-220 px-5.5 pt-6.5 pb-11.5 min-[640px]:max-[1100px]:px-11'
+          : "mx-auto w-full max-w-220 px-5.5 pt-6.5 pb-11.5 min-[640px]:max-[1100px]:px-11"
       }
     >
       {children}

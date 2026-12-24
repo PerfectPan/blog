@@ -1,9 +1,9 @@
-import { useHydrated, useRouter } from '@tanstack/react-router';
-import { useReducer, useState } from 'react';
-import { type AdminPost, deletePostServerFn, upsertPostServerFn } from '../../lib/admin-service.js';
-import { ConfirmDialog } from '../layout/confirm-dialog';
-import { MarkdownEditor } from '../markdown/markdown-editor';
-import { PostEditorMeta, type PostFormState } from './post-editor-meta';
+import { useHydrated, useRouter } from "@tanstack/react-router";
+import { useReducer, useState } from "react";
+import { type AdminPost, deletePostServerFn, upsertPostServerFn } from "../../lib/admin-service.js";
+import { ConfirmDialog } from "../layout/confirm-dialog";
+import { MarkdownEditor } from "../markdown/markdown-editor";
+import { PostEditorMeta, type PostFormState } from "./post-editor-meta";
 
 function todayIso(): string {
   return new Date().toISOString();
@@ -34,13 +34,13 @@ function toFormState(post: AdminPost): PostFormState {
 }
 
 const EMPTY: AdminPost = {
-  slug: '',
-  title: '',
-  description: '',
-  body: '',
-  visibility: 'public',
-  password: '',
-  status: 'published',
+  slug: "",
+  title: "",
+  description: "",
+  body: "",
+  visibility: "public",
+  password: "",
+  status: "published",
   tags: [],
   publishedAt: todayIso()
 };
@@ -51,7 +51,7 @@ export function PostEditor({
   allTags = []
 }: {
   initial?: AdminPost | null;
-  mode: 'new' | 'edit';
+  mode: "new" | "edit";
   allTags?: string[];
 }) {
   const router = useRouter();
@@ -83,7 +83,7 @@ export function PostEditor({
           publishedAt: new Date(fields.publishedAt).toISOString()
         }
       });
-      await router.navigate({ to: '/admin' });
+      await router.navigate({ to: "/admin" });
     } catch (err) {
       setError(String(err instanceof Error ? err.message : err));
     } finally {
@@ -95,7 +95,7 @@ export function PostEditor({
     setSaving(true);
     try {
       await deletePostServerFn({ data: { slug: fields.slug } });
-      await router.navigate({ to: '/admin' });
+      await router.navigate({ to: "/admin" });
     } catch (err) {
       setError(String(err instanceof Error ? err.message : err));
       setSaving(false);
@@ -106,39 +106,39 @@ export function PostEditor({
     <form onSubmit={onSubmit}>
       {/* Before hydration, React can overwrite typed input and submission
           bypasses onSubmit as a native GET. */}
-      <fieldset disabled={!hydrated} className='m-0 grid min-w-0 gap-5 border-0 p-0'>
+      <fieldset disabled={!hydrated} className="m-0 grid min-w-0 gap-5 border-0 p-0">
         {error ? (
-          <p role='alert' className='my-2.5 text-sm text-destructive'>
+          <p role="alert" className="my-2.5 text-sm text-destructive">
             {error}
           </p>
         ) : null}
 
         <PostEditorMeta fields={fields} mode={mode} allTags={allTags} setField={setField} />
 
-        <section className='grid gap-2'>
-          <span className='mb-1.25 block text-xs text-muted-foreground'>
-            <span className='text-primary'>▸ </span>
+        <section className="grid gap-2">
+          <span className="mb-1.25 block text-xs text-muted-foreground">
+            <span className="text-primary">▸ </span>
             正文（Markdown）
           </span>
-          <MarkdownEditor value={fields.body} onChange={(body) => setField('body', body)} />
+          <MarkdownEditor value={fields.body} onChange={(body) => setField("body", body)} />
         </section>
 
-        <div className='flex items-center gap-3'>
+        <div className="flex items-center gap-3">
           <button
-            type='submit'
+            type="submit"
             disabled={saving}
-            className='cursor-pointer rounded-lg border border-primary bg-primary px-3.5 py-1.75 text-sm text-primary-foreground transition duration-100 hover:brightness-95'
+            className="cursor-pointer rounded-lg border border-primary bg-primary px-3.5 py-1.75 text-sm text-primary-foreground transition duration-100 hover:brightness-95"
           >
-            {saving ? '保存中…' : '保存'}
+            {saving ? "保存中…" : "保存"}
           </button>
-          {mode === 'edit' ? (
+          {mode === "edit" ? (
             <button
-              type='button'
+              type="button"
               onClick={() => {
                 setConfirmDelete(true);
               }}
               disabled={saving}
-              className='cursor-pointer rounded-lg border border-[color-mix(in_srgb,var(--destructive)_45%,transparent)] bg-secondary px-3.5 py-1.75 text-sm text-destructive transition-[border-color,color] duration-100 hover:border-destructive hover:bg-[color-mix(in_srgb,var(--destructive)_10%,transparent)] hover:text-destructive'
+              className="cursor-pointer rounded-lg border border-[color-mix(in_srgb,var(--destructive)_45%,transparent)] bg-secondary px-3.5 py-1.75 text-sm text-destructive transition-[border-color,color] duration-100 hover:border-destructive hover:bg-[color-mix(in_srgb,var(--destructive)_10%,transparent)] hover:text-destructive"
             >
               删除
             </button>
@@ -148,9 +148,9 @@ export function PostEditor({
         <ConfirmDialog
           open={confirmDelete}
           onOpenChange={setConfirmDelete}
-          command='rm post'
+          command="rm post"
           description={`确定删除文章 “${fields.slug}”？此操作不可恢复。`}
-          confirmLabel='delete'
+          confirmLabel="delete"
           onConfirm={() => {
             setConfirmDelete(false);
             void onDelete();
