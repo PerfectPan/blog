@@ -1,25 +1,10 @@
-import { POST_VISIBILITIES, type PostVisibility, type SessionUser } from '@blog/shared';
-import { redirect } from '@tanstack/react-router';
+import { POST_VISIBILITIES, type PostVisibility } from '@blog/shared';
 import { createServerFn } from '@tanstack/react-start';
-import { getRequest } from '@tanstack/react-start/server';
 import { z } from 'zod';
 import { getD1 } from './db.js';
-import { parseTagsColumn } from './tags.js';
 import { purgeArticleCache } from './page-cache.js';
-import { getSessionUserFromRequest } from './session-core.js';
-
-async function requireAdmin(): Promise<SessionUser> {
-  const sessionUser = await getSessionUserFromRequest(getRequest());
-  if (!sessionUser) {
-    // Not logged in -> send to the login page.
-    throw redirect({ to: '/login' });
-  }
-  if (sessionUser.role !== 'admin') {
-    // Logged in but not an admin -> bounce home (no admin content leaks).
-    throw redirect({ to: '/' });
-  }
-  return sessionUser;
-}
+import { requireAdmin } from './session-guards.js';
+import { parseTagsColumn } from './tags.js';
 
 export type AdminPost = {
   slug: string;
@@ -86,17 +71,11 @@ export const listPostTagsServerFn = createServerFn({ method: 'GET' }).handler(as
   const result = await getD1().prepare('SELECT tags FROM "post"').all<{ tags: string }>();
   const counts = new Map<string, number>();
   for (const row of result.results) {
-    try {
-      const parsed = JSON.parse(row.tags) as unknown;
-      if (Array.isArray(parsed)) {
-        for (const tag of parsed.map(String)) {
-          if (tag) {
-            counts.set(tag, (counts.get(tag) ?? 0) + 1);
-          }
-        }
+    // Malformed tags JSON on one row parses to [] so it does not break the listing.
+    for (const tag of parseTagsColumn(row.tags)) {
+      if (tag) {
+        counts.set(tag, (counts.get(tag) ?? 0) + 1);
       }
-    } catch {
-      // Malformed tags JSON on one row should not break the listing.
     }
   }
   return {

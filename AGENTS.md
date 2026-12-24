@@ -12,7 +12,7 @@
 - `apps/web`（TanStack Start）部署为 **Cloudflare Worker**；`packages/shared` 放共享类型。
 - 工具链统一 **Vite+（`vp`）**：dev/build = `vp`（Vite 8 / Rolldown）、test = `vp test`（Vitest 5）、
   fmt+lint = `vp check`（Oxfmt + Oxlint）；git hooks 由 `vp hooks`（`.vite-hooks/`）管理。
-  根 `vite.config.ts` 汇总 test/fmt/lint/staged 配置，应用构建配置在 `apps/web/vite.config.ts`。
+  根 `vite.config.ts` 汇总 test/fmt/lint/staged 配置，应用构建配置在 `apps/web/vite.config.ts`。`lint` 与 `fmt` 仅在根 `vite.config.ts` 定义且不得放宽共享规则（由 `apps/web/tests/vite-config-policy.test.ts` 强制校验）。
 - 文章存在 **D1 `post` 表**（由 `/admin` 管理），无 CMS、无外部内容数据库。
 - 登录与角色用 **Better Auth + Cloudflare D1**。
 

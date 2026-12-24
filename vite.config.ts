@@ -1,4 +1,4 @@
-import { fmt as sharedFmt, lint as sharedLint } from '@perfectpan/lint-config/vite-plus';
+import { defineLint, fmt as sharedFmt } from '@perfectpan/lint-config/vite-plus';
 import { defineConfig } from 'vite-plus';
 
 // Workspace-root Vite+ config: one home for the repo-wide vp settings.
@@ -31,8 +31,7 @@ export default defineConfig({
     // unrelated churn.
     ignorePatterns: ['**/routeTree.gen.ts', '**/*.md', '**/*.html', '**/*.yml', '**/*.yaml', 'docs/reports/**']
   },
-  lint: {
-    ...sharedLint,
+  lint: defineLint({
     jsPlugins: ['@shadcn/lint'],
     settings: {
       shadcn: {
@@ -40,7 +39,6 @@ export default defineConfig({
       }
     },
     rules: {
-      ...sharedLint.rules,
       'shadcn/no-arbitrary-values': [
         'error',
         {
@@ -65,19 +63,14 @@ export default defineConfig({
       'shadcn/no-unknown-classes': 'error',
       'shadcn/require-static-classes': 'error'
     },
-    // The shared base enables react/no-multi-comp inside an override, which
-    // beats top-level rules; edit that override in place to keep it enabled
-    // except for the shadcn-generated ui primitives, which export a family
-    // of related components from one file by design.
-    overrides: sharedLint.overrides.map((o) =>
-      'react/no-multi-comp' in o.rules
-        ? {
-            ...o,
-            excludeFiles: [...(o.excludeFiles ?? []), '**/src/components/ui/**'],
-            rules: { ...o.rules, 'react/no-multi-comp': 'error' }
-          }
-        : o
-    ),
+    overrides: [
+      {
+        // shadcn-generated UI primitives export a family of related components from one file by design.
+        files: ['**/src/components/ui/**/*.tsx'],
+        plugins: ['react'],
+        rules: { 'react/no-multi-comp': 'off' }
+      }
+    ],
     ignorePatterns: [
       '**/dist/**',
       '**/.wrangler/**',
@@ -86,5 +79,5 @@ export default defineConfig({
       'test-results/**',
       'public/**'
     ]
-  }
+  })
 });
