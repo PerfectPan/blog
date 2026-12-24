@@ -1,4 +1,4 @@
-import type { HighlightRequest, HighlightResponse } from './markdown-highlight.worker';
+import type { HighlightRequest, HighlightResponse } from "./markdown-highlight.worker";
 
 let worker: Worker | undefined;
 let nextId = 0;
@@ -6,7 +6,7 @@ const pending = new Map<number, (html: string | null) => void>();
 
 function getWorker(): Worker {
   if (!worker) {
-    const instance = new Worker(new URL('./markdown-highlight.worker.ts', import.meta.url), { type: 'module' });
+    const instance = new Worker(new URL("./markdown-highlight.worker.ts", import.meta.url), { type: "module" });
     instance.onmessage = (event: MessageEvent<HighlightResponse>) => {
       pending.get(event.data.id)?.(event.data.html);
     };
@@ -41,11 +41,11 @@ export function highlightCode(code: string, lang: string, signal: AbortSignal): 
     const abort = () => finish(null);
     const finish = (html: string | null) => {
       pending.delete(id);
-      signal.removeEventListener('abort', abort);
+      signal.removeEventListener("abort", abort);
       resolve(html);
     };
     pending.set(id, finish);
-    signal.addEventListener('abort', abort, { once: true });
+    signal.addEventListener("abort", abort, { once: true });
     try {
       getWorker().postMessage({ id, code, lang } satisfies HighlightRequest);
     } catch {

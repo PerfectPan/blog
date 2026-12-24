@@ -1,7 +1,7 @@
-import { codeToHtml, init, isSupportedLanguage, type Theme } from '@pierre/highlights/core';
-import wasmUrl from '@pierre/highlights/highlights.wasm?url';
-import vitesseDark from '@pierre/highlights/themes/vitesse-dark';
-import vitesseLight from '@pierre/highlights/themes/vitesse-light';
+import { codeToHtml, init, isSupportedLanguage, type Theme } from "@pierre/highlights/core";
+import wasmUrl from "@pierre/highlights/highlights.wasm?url";
+import vitesseDark from "@pierre/highlights/themes/vitesse-dark";
+import vitesseLight from "@pierre/highlights/themes/vitesse-light";
 
 let enginePromise: Promise<void> | null = null;
 
@@ -14,16 +14,16 @@ function withDiffColors(theme: Theme, plus: string, minus: string): Theme {
       ...theme.style,
       syntax: {
         ...theme.style.syntax,
-        'diff.plus': { color: plus },
-        'diff.minus': { color: minus }
+        "diff.plus": { color: plus },
+        "diff.minus": { color: minus }
       }
     }
   };
 }
 
 const themes = {
-  light: withDiffColors(vitesseLight, '#22863a', '#b31d28'),
-  dark: withDiffColors(vitesseDark, '#85e89d', '#fdaeb7')
+  light: withDiffColors(vitesseLight, "#22863a", "#b31d28"),
+  dark: withDiffColors(vitesseDark, "#85e89d", "#fdaeb7")
 };
 
 async function loadWasmModule(): Promise<WebAssembly.Module> {
@@ -31,8 +31,8 @@ async function loadWasmModule(): Promise<WebAssembly.Module> {
   if (!response.ok) {
     throw new Error(`Failed to fetch highlights WASM (${response.status})`);
   }
-  const contentType = response.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase();
-  if (contentType === 'application/wasm' && typeof WebAssembly.compileStreaming === 'function') {
+  const contentType = response.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase();
+  if (contentType === "application/wasm" && typeof WebAssembly.compileStreaming === "function") {
     return WebAssembly.compileStreaming(response);
   }
   return WebAssembly.compile(await response.arrayBuffer());
@@ -61,7 +61,7 @@ export type HighlightResponse = { id: number; html: string | null };
 
 const decoder = new TextDecoder();
 
-self.addEventListener('message', async (event: MessageEvent<HighlightRequest>) => {
+self.addEventListener("message", async (event: MessageEvent<HighlightRequest>) => {
   const { id, code, lang } = event.data;
   let html: string | null = null;
   try {
@@ -73,7 +73,7 @@ self.addEventListener('message', async (event: MessageEvent<HighlightRequest>) =
         codeToHtml(code, {
           lang,
           themes,
-          cssVariablePrefix: '--shiki-'
+          cssVariablePrefix: "--shiki-"
         })
       );
     }

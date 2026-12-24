@@ -1,9 +1,9 @@
-import { Link, useNavigate } from '@tanstack/react-router';
-import { GithubMark } from './github-mark';
-import { LogOut, MoreHorizontal, Rss, Search, UserRound, UserRoundPlus, X } from 'lucide-react';
-import { lazy, useEffect, useRef, useState } from 'react';
-import { useT } from '../../lib/i18n/context.js';
-import { LocaleSwitcher } from './locale-switcher';
+import { Link, useNavigate } from "@tanstack/react-router";
+import { GithubMark } from "./github-mark";
+import { LogOut, MoreHorizontal, Rss, Search, UserRound, UserRoundPlus, X } from "lucide-react";
+import { lazy, useEffect, useRef, useState } from "react";
+import { useT } from "../../lib/i18n/context.js";
+import { LocaleSwitcher } from "./locale-switcher";
 import {
   CLOSE_TOOLS_MENU,
   GITHUB_ARIA,
@@ -18,29 +18,29 @@ import {
   RSS_LABEL,
   SEARCH_ARIA,
   SEARCH_TOOL
-} from '../../lib/i18n/messages.js';
-import { useSessionUser } from '../../lib/session-user.js';
-import { DarkMode } from './dark-mode';
-import { searchPalette } from '../search/search-palette-store';
-import { HeaderToolsSheet } from './header-tools-sheet';
-import { TOOL_BTN, TOOL_BTN_TOGGLE, TOOL_VIS } from './term';
+} from "../../lib/i18n/messages.js";
+import { useSessionUser } from "../../lib/session-user.js";
+import { DarkMode } from "./dark-mode";
+import { searchPalette } from "../search/search-palette-store";
+import { HeaderToolsSheet } from "./header-tools-sheet";
+import { TOOL_BTN, TOOL_BTN_TOGGLE, TOOL_VIS } from "./term";
 
 // The logout confirm dialog (radix Dialog) loads in its own chunk, mounted
 // on first use, so radix stays out of the logged-out pages' critical path.
-import { ConfirmDialogGate } from './confirm-dialog-gate';
+import { ConfirmDialogGate } from "./confirm-dialog-gate";
 
-const ConfirmDialog = lazy(() => import('./confirm-dialog').then((m) => ({ default: m.ConfirmDialog })));
+const ConfirmDialog = lazy(() => import("./confirm-dialog").then((m) => ({ default: m.ConfirmDialog })));
 
 function getRoleLabel(role?: string | null): string {
-  if (role === 'admin') {
-    return 'ADMIN';
+  if (role === "admin") {
+    return "ADMIN";
   }
 
-  if (role === 'vip') {
-    return 'VIP';
+  if (role === "vip") {
+    return "VIP";
   }
 
-  return 'MEMBER';
+  return "MEMBER";
 }
 
 /**
@@ -68,7 +68,7 @@ export function Header() {
       return;
     }
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         setToolsOpen(false);
       }
     };
@@ -79,48 +79,48 @@ export function Header() {
         setToolsOpen(false);
       }
     };
-    window.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointerDown);
     return () => {
-      window.removeEventListener('keydown', onKey);
-      document.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown);
     };
   }, [toolsOpen]);
 
   return (
     <header
       ref={barRef}
-      className='relative flex items-center gap-2 border-b border-border bg-card px-4.5 py-2.5 max-[640px]:gap-1.25 max-[640px]:px-3 max-[640px]:py-2'
+      className="relative flex items-center gap-2 border-b border-border bg-card px-4.5 py-2.5 max-[640px]:gap-1.25 max-[640px]:px-3 max-[640px]:py-2"
     >
-      <span className='size-2.75 shrink-0 rounded-full bg-[#e5544b]' aria-hidden='true' />
-      <span className='size-2.75 shrink-0 rounded-full bg-[#d8a03c]' aria-hidden='true' />
-      <span className='size-2.75 shrink-0 rounded-full bg-[#47a258]' aria-hidden='true' />
-      <span className='ml-2.5 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-xs text-muted-foreground max-[599px]:hidden'>
-        <Link to='/' className='group text-inherit no-underline'>
-          <b className='font-semibold text-foreground group-hover:text-primary'>perfectpan@blog</b>
+      <span className="size-2.75 shrink-0 rounded-full bg-[#e5544b]" aria-hidden="true" />
+      <span className="size-2.75 shrink-0 rounded-full bg-[#d8a03c]" aria-hidden="true" />
+      <span className="size-2.75 shrink-0 rounded-full bg-[#47a258]" aria-hidden="true" />
+      <span className="ml-2.5 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-xs text-muted-foreground max-[599px]:hidden">
+        <Link to="/" className="group text-inherit no-underline">
+          <b className="font-semibold text-foreground group-hover:text-primary">perfectpan@blog</b>
         </Link>
       </span>
 
-      <div className='ml-auto flex items-center gap-1 max-[640px]:gap-0.5'>
+      <div className="ml-auto flex items-center gap-1 max-[640px]:gap-0.5">
         {sessionUser ? (
           <Link
-            to='/account'
-            data-testid='nav-account'
-            className='inline-flex h-6 min-w-0 items-center gap-1.5 rounded border border-border bg-secondary px-2 text-xs leading-none hover:border-primary hover:no-underline'
+            to="/account"
+            data-testid="nav-account"
+            className="inline-flex h-6 min-w-0 items-center gap-1.5 rounded border border-border bg-secondary px-2 text-xs leading-none hover:border-primary hover:no-underline"
             title={sessionUser.email}
           >
-            <span className='block min-w-0 max-w-[16ch] overflow-hidden text-ellipsis whitespace-nowrap text-chart-1'>
+            <span className="block min-w-0 max-w-[16ch] overflow-hidden text-ellipsis whitespace-nowrap text-chart-1">
               {sessionUser.name || sessionUser.email}
             </span>
-            <span className='shrink-0 rounded-full bg-primary px-1.75 py-px text-xs leading-normal font-bold text-primary-foreground'>
+            <span className="shrink-0 rounded-full bg-primary px-1.75 py-px text-xs leading-normal font-bold text-primary-foreground">
               {getRoleLabel(sessionUser.role)}
             </span>
           </Link>
         ) : null}
         {sessionUser ? (
           <Link
-            to='/logout'
-            data-testid='nav-logout'
+            to="/logout"
+            data-testid="nav-logout"
             aria-label={t(LOGOUT_ARIA)}
             className={`${TOOL_BTN} ${TOOL_VIS}`}
             onClick={(event) => {
@@ -128,54 +128,54 @@ export function Header() {
               setLogoutOpen(true);
             }}
           >
-            <LogOut size={15} aria-hidden='true' />
-            <span className='hidden md:inline'>{t(NAV_LOGOUT)}</span>
+            <LogOut size={15} aria-hidden="true" />
+            <span className="hidden md:inline">{t(NAV_LOGOUT)}</span>
           </Link>
         ) : (
           <>
-            <Link to='/login' data-testid='nav-login' className={`${TOOL_BTN} ${TOOL_VIS}`}>
-              <UserRound size={15} aria-hidden='true' />
-              <span className='hidden md:inline'>{t(NAV_LOGIN)}</span>
+            <Link to="/login" data-testid="nav-login" className={`${TOOL_BTN} ${TOOL_VIS}`}>
+              <UserRound size={15} aria-hidden="true" />
+              <span className="hidden md:inline">{t(NAV_LOGIN)}</span>
             </Link>
-            <Link to='/signup' data-testid='nav-signup' className={`${TOOL_BTN} ${TOOL_VIS}`}>
-              <UserRoundPlus size={15} aria-hidden='true' />
-              <span className='hidden md:inline'>{t(NAV_SIGNUP)}</span>
+            <Link to="/signup" data-testid="nav-signup" className={`${TOOL_BTN} ${TOOL_VIS}`}>
+              <UserRoundPlus size={15} aria-hidden="true" />
+              <span className="hidden md:inline">{t(NAV_SIGNUP)}</span>
             </Link>
           </>
         )}
-        <LocaleSwitcher variant='bar' />
+        <LocaleSwitcher variant="bar" />
         <DarkMode />
         <button
-          type='button'
+          type="button"
           aria-label={t(SEARCH_ARIA)}
           onClick={() => searchPalette.open()}
           className={`${TOOL_BTN} ${TOOL_VIS}`}
         >
-          <Search size={15} aria-hidden='true' />
-          <span className='hidden md:inline'>{t(SEARCH_TOOL)}</span>
+          <Search size={15} aria-hidden="true" />
+          <span className="hidden md:inline">{t(SEARCH_TOOL)}</span>
         </button>
         <a
-          href='https://github.com/PerfectPan'
-          target='_blank'
-          rel='noreferrer'
+          href="https://github.com/PerfectPan"
+          target="_blank"
+          rel="noreferrer"
           aria-label={t(GITHUB_ARIA)}
           className={`${TOOL_BTN} ${TOOL_VIS}`}
         >
           <GithubMark size={15} />
-          <span className='hidden md:inline'>{t(GITHUB_LABEL)}</span>
+          <span className="hidden md:inline">{t(GITHUB_LABEL)}</span>
         </a>
         <a
-          href='/rss.xml'
-          target='_blank'
-          rel='noreferrer'
+          href="/rss.xml"
+          target="_blank"
+          rel="noreferrer"
           aria-label={t(RSS_ARIA)}
           className={`${TOOL_BTN} ${TOOL_VIS}`}
         >
-          <Rss size={15} aria-hidden='true' />
-          <span className='hidden md:inline'>{t(RSS_LABEL)}</span>
+          <Rss size={15} aria-hidden="true" />
+          <span className="hidden md:inline">{t(RSS_LABEL)}</span>
         </a>
         <button
-          type='button'
+          type="button"
           className={`${TOOL_BTN_TOGGLE} hidden`}
           aria-label={toolsOpen ? t(CLOSE_TOOLS_MENU) : t(OPEN_TOOLS_MENU)}
           aria-expanded={toolsOpen}
@@ -183,7 +183,7 @@ export function Header() {
             setToolsOpen(!toolsOpen);
           }}
         >
-          {toolsOpen ? <X size={15} aria-hidden='true' /> : <MoreHorizontal size={15} aria-hidden='true' />}
+          {toolsOpen ? <X size={15} aria-hidden="true" /> : <MoreHorizontal size={15} aria-hidden="true" />}
         </button>
       </div>
       {toolsOpen ? (
@@ -201,12 +201,12 @@ export function Header() {
         <ConfirmDialog
           open={logoutOpen}
           onOpenChange={setLogoutOpen}
-          command='logout'
+          command="logout"
           description={t(LOGOUT_CONFIRM_DESCRIPTION)}
-          confirmLabel='logout'
+          confirmLabel="logout"
           onConfirm={() => {
             setLogoutOpen(false);
-            void navigate({ to: '/logout' });
+            void navigate({ to: "/logout" });
           }}
         />
       </ConfirmDialogGate>

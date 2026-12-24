@@ -1,8 +1,8 @@
-import { DEFAULT_LOCALE } from '@blog/shared';
-import { createServerFn } from '@tanstack/react-start';
-import { z } from 'zod';
-import { renderCommentHtml, renderPostHtml } from './markdown-html.js';
-import { requireAdmin, requireSession } from './session-guards.js';
+import { DEFAULT_LOCALE } from "@blog/shared";
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { renderCommentHtml, renderPostHtml } from "./markdown-html.js";
+import { requireAdmin, requireSession } from "./session-guards.js";
 
 /**
  * RPC wrappers for live markdown previews. Server-fn-only module on purpose
@@ -17,7 +17,7 @@ const previewInput = z.object({ body: z.string().max(100_000) });
 
 /** Live preview for the admin post editor: renders through the same post
  *  pipeline so the preview matches the published page exactly. */
-export const previewPostServerFn = createServerFn({ method: 'POST' })
+export const previewPostServerFn = createServerFn({ method: "POST" })
   .validator(previewInput)
   .handler(async ({ data }) => {
     const sessionUser = await requireAdmin();
@@ -28,7 +28,7 @@ export const previewPostServerFn = createServerFn({ method: 'POST' })
 const commentPreviewInput = z.object({ body: z.string().max(2000) });
 
 /** Live preview for the comment composer (same pipeline as stored comments). */
-export const previewCommentServerFn = createServerFn({ method: 'POST' })
+export const previewCommentServerFn = createServerFn({ method: "POST" })
   .validator(commentPreviewInput)
   .handler(async ({ data }) => {
     await requireSession();

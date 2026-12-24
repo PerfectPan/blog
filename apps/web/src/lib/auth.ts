@@ -1,13 +1,13 @@
-import type { Role } from '@blog/shared';
-import { type BetterAuthOptions, betterAuth } from 'better-auth';
-import { createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
-import { tanstackStartCookies } from 'better-auth/tanstack-start';
-import { Kysely } from 'kysely';
-import { D1Dialect } from 'kysely-d1';
-import { getD1 } from './db.js';
-import { getWebEnv } from './env.js';
-import { mailEnabled, sendMail, VERIFY_LINK_TTL_S, verificationMail } from './mail.js';
-import { AUTH_RATE_LIMIT_RULES, guardAuthBefore } from './signup-guard.js';
+import type { Role } from "@blog/shared";
+import { type BetterAuthOptions, betterAuth } from "better-auth";
+import { createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
+import { tanstackStartCookies } from "better-auth/tanstack-start";
+import { Kysely } from "kysely";
+import { D1Dialect } from "kysely-d1";
+import { getD1 } from "./db.js";
+import { getWebEnv } from "./env.js";
+import { mailEnabled, sendMail, VERIFY_LINK_TTL_S, verificationMail } from "./mail.js";
+import { AUTH_RATE_LIMIT_RULES, guardAuthBefore } from "./signup-guard.js";
 
 const env = getWebEnv();
 
@@ -21,7 +21,7 @@ const githubEnabled = Boolean(env.githubClientId && env.githubClientSecret);
 // vite dev (pnpm dev) serves on :5173 while APPS_WEB_URL points at the
 // wrangler-dev origin (:8787) — allow the vite origin in dev only, otherwise
 // every sign-in from the dev server dies on Better Auth's origin check.
-const devOrigins = import.meta.env.DEV ? ['http://localhost:5173', 'http://127.0.0.1:5173'] : [];
+const devOrigins = import.meta.env.DEV ? ["http://localhost:5173", "http://127.0.0.1:5173"] : [];
 
 // Why: Better Auth defaults `rateLimit.enabled` to `NODE_ENV === 'production'`,
 // which can be false on Cloudflare Workers when NODE_ENV is unset; tie it to
@@ -31,8 +31,8 @@ const rateLimitEnabled = !import.meta.env.DEV;
 
 const authOptions = {
   secret: env.betterAuthSecret,
-  baseURL: env.authAllowedHosts ? { allowedHosts: env.authAllowedHosts, protocol: 'https' } : env.appsWebUrl,
-  database: { db: kysely, type: 'sqlite' },
+  baseURL: env.authAllowedHosts ? { allowedHosts: env.authAllowedHosts, protocol: "https" } : env.appsWebUrl,
+  database: { db: kysely, type: "sqlite" },
   plugins: [tanstackStartCookies()],
   trustedOrigins: devOrigins,
   advanced: {
@@ -40,7 +40,7 @@ const authOptions = {
       // Cloudflare overwrites `cf-connecting-ip` on every edge request; reading
       // it (instead of default `x-forwarded-for`) gives per-IP rate limiting
       // and session tracking a non-spoofable client address.
-      ipAddressHeaders: ['cf-connecting-ip']
+      ipAddressHeaders: ["cf-connecting-ip"]
     }
   },
   emailAndPassword: {
@@ -66,7 +66,7 @@ const authOptions = {
               ...verificationMail(user.name || user.email, url)
             });
           } catch (error) {
-            console.error('[web] verification mail failed', error);
+            console.error("[web] verification mail failed", error);
           }
         }
       }
@@ -76,7 +76,7 @@ const authOptions = {
   // probes and read endpoints under `/api/auth/*` cannot write rows to D1.
   rateLimit: {
     enabled: rateLimitEnabled,
-    storage: 'database',
+    storage: "database",
     customRules: AUTH_RATE_LIMIT_RULES
   },
   hooks: {
@@ -98,16 +98,16 @@ const authOptions = {
   socialProviders: githubEnabled
     ? {
         github: {
-          clientId: env.githubClientId ?? '',
-          clientSecret: env.githubClientSecret ?? ''
+          clientId: env.githubClientId ?? "",
+          clientSecret: env.githubClientSecret ?? ""
         }
       }
     : undefined,
   user: {
     additionalFields: {
       role: {
-        type: 'string',
-        defaultValue: 'member' satisfies Role,
+        type: "string",
+        defaultValue: "member" satisfies Role,
         required: false,
         input: false
       }

@@ -1,5 +1,5 @@
-import type { BetterAuthOptions } from 'better-auth';
-import { APIError } from 'better-auth/api';
+import type { BetterAuthOptions } from "better-auth";
+import { APIError } from "better-auth/api";
 
 const MINUTE_SECONDS = 60;
 const DAY_SECONDS = 86_400;
@@ -12,12 +12,12 @@ const DAILY_SIGNUP_CAP = 20;
 const DAILY_VERIFICATION_MAIL_CAP = 20;
 const USER_DAILY_VERIFICATION_MAIL_CAP = 3;
 
-const SIGNUP_DAILY_KEY = 'app:signup:daily';
-const RESEND_DAILY_KEY = 'app:resend:daily';
+const SIGNUP_DAILY_KEY = "app:signup:daily";
+const RESEND_DAILY_KEY = "app:resend:daily";
 
 const CREDENTIAL_MUTATION_LIMIT = { window: MINUTE_SECONDS, max: 5 } as const;
 
-type RateLimitCustomRules = NonNullable<NonNullable<BetterAuthOptions['rateLimit']>['customRules']>;
+type RateLimitCustomRules = NonNullable<NonNullable<BetterAuthOptions["rateLimit"]>["customRules"]>;
 
 /**
  * Per-IP Better Auth rate-limit rules persisted in D1's `"rateLimit"` table.
@@ -34,22 +34,22 @@ type RateLimitCustomRules = NonNullable<NonNullable<BetterAuthOptions['rateLimit
  * pruned early.
  */
 export const AUTH_RATE_LIMIT_RULES = {
-  '/sign-up/email': { window: DAY_SECONDS, max: 3 },
-  '/send-verification-email': { window: DAY_SECONDS, max: 3 },
-  '/sign-in/email': CREDENTIAL_MUTATION_LIMIT,
-  '/sign-in/social': CREDENTIAL_MUTATION_LIMIT,
-  '/link-social': CREDENTIAL_MUTATION_LIMIT,
-  '/verify-password': CREDENTIAL_MUTATION_LIMIT,
-  '/change-password': CREDENTIAL_MUTATION_LIMIT,
-  '/change-email': CREDENTIAL_MUTATION_LIMIT,
-  '/request-password-reset': CREDENTIAL_MUTATION_LIMIT,
-  '/reset-password': CREDENTIAL_MUTATION_LIMIT,
-  '/update-user': CREDENTIAL_MUTATION_LIMIT,
-  '/delete-user': CREDENTIAL_MUTATION_LIMIT,
-  '/refresh-token': CREDENTIAL_MUTATION_LIMIT,
+  "/sign-up/email": { window: DAY_SECONDS, max: 3 },
+  "/send-verification-email": { window: DAY_SECONDS, max: 3 },
+  "/sign-in/email": CREDENTIAL_MUTATION_LIMIT,
+  "/sign-in/social": CREDENTIAL_MUTATION_LIMIT,
+  "/link-social": CREDENTIAL_MUTATION_LIMIT,
+  "/verify-password": CREDENTIAL_MUTATION_LIMIT,
+  "/change-password": CREDENTIAL_MUTATION_LIMIT,
+  "/change-email": CREDENTIAL_MUTATION_LIMIT,
+  "/request-password-reset": CREDENTIAL_MUTATION_LIMIT,
+  "/reset-password": CREDENTIAL_MUTATION_LIMIT,
+  "/update-user": CREDENTIAL_MUTATION_LIMIT,
+  "/delete-user": CREDENTIAL_MUTATION_LIMIT,
+  "/refresh-token": CREDENTIAL_MUTATION_LIMIT,
   // Evaluated in insertion order (`Object.keys(customRules).find(...)`); skips
   // D1 rate-limit reads/writes for read endpoints and arbitrary 404 probes.
-  '/**': false
+  "/**": false
 } satisfies RateLimitCustomRules;
 
 type QuotaResult = {
@@ -112,10 +112,10 @@ type AuthBeforeGuardInput = {
 };
 
 function readRequestedEmail(body: unknown): string | null {
-  if (!body || typeof body !== 'object' || !('email' in body)) {
+  if (!body || typeof body !== "object" || !("email" in body)) {
     return null;
   }
-  return typeof body.email === 'string' ? body.email : null;
+  return typeof body.email === "string" ? body.email : null;
 }
 
 /**
@@ -132,7 +132,7 @@ function readRequestedEmail(body: unknown): string | null {
 export async function guardAuthBefore(input: AuthBeforeGuardInput): Promise<void> {
   const { path, body, rateLimitEnabled, db, getSession, now } = input;
 
-  if (path === '/sign-up/email') {
+  if (path === "/sign-up/email") {
     if (!rateLimitEnabled) {
       return;
     }
@@ -143,23 +143,23 @@ export async function guardAuthBefore(input: AuthBeforeGuardInput): Promise<void
       now
     });
     if (!allowed) {
-      throw new APIError('TOO_MANY_REQUESTS', {
-        code: 'DAILY_SIGNUP_LIMIT_REACHED',
-        message: 'Daily sign-up limit reached. Please try again tomorrow.'
+      throw new APIError("TOO_MANY_REQUESTS", {
+        code: "DAILY_SIGNUP_LIMIT_REACHED",
+        message: "Daily sign-up limit reached. Please try again tomorrow."
       });
     }
     return;
   }
 
-  if (path !== '/send-verification-email') {
+  if (path !== "/send-verification-email") {
     return;
   }
 
   const session = await getSession();
   if (!session) {
-    throw new APIError('UNAUTHORIZED', {
-      code: 'UNAUTHORIZED',
-      message: 'Sign in to resend verification email.'
+    throw new APIError("UNAUTHORIZED", {
+      code: "UNAUTHORIZED",
+      message: "Sign in to resend verification email."
     });
   }
 
@@ -185,9 +185,9 @@ export async function guardAuthBefore(input: AuthBeforeGuardInput): Promise<void
     now
   });
   if (!userQuota.allowed) {
-    throw new APIError('TOO_MANY_REQUESTS', {
-      code: 'USER_VERIFICATION_MAIL_LIMIT_REACHED',
-      message: 'Verification email limit reached for this account. Please try again tomorrow.'
+    throw new APIError("TOO_MANY_REQUESTS", {
+      code: "USER_VERIFICATION_MAIL_LIMIT_REACHED",
+      message: "Verification email limit reached for this account. Please try again tomorrow."
     });
   }
 
@@ -198,9 +198,9 @@ export async function guardAuthBefore(input: AuthBeforeGuardInput): Promise<void
     now
   });
   if (!siteQuota.allowed) {
-    throw new APIError('TOO_MANY_REQUESTS', {
-      code: 'DAILY_VERIFICATION_MAIL_LIMIT_REACHED',
-      message: 'Daily verification email limit reached. Please try again tomorrow.'
+    throw new APIError("TOO_MANY_REQUESTS", {
+      code: "DAILY_VERIFICATION_MAIL_LIMIT_REACHED",
+      message: "Daily verification email limit reached. Please try again tomorrow."
     });
   }
 }

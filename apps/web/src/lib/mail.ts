@@ -1,4 +1,4 @@
-import { getWebEnv } from './env.js';
+import { getWebEnv } from "./env.js";
 
 const env = getWebEnv();
 
@@ -9,11 +9,11 @@ type Mail = { to: string; subject: string; text: string; html: string };
 
 /** Send one transactional mail through Resend's HTTP API. */
 export async function sendMail(mail: Mail): Promise<void> {
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
     headers: {
       authorization: `Bearer ${env.resendApiKey}`,
-      'content-type': 'application/json'
+      "content-type": "application/json"
     },
     body: JSON.stringify({ from: env.mailFrom, ...mail })
   });
@@ -23,7 +23,7 @@ export async function sendMail(mail: Mail): Promise<void> {
 }
 
 const escapeHtml = (value: string) =>
-  value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
 /** How long a verification link stays valid; the mail text states it. */
 export const VERIFY_LINK_TTL_S = 60 * 60;

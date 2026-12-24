@@ -1,7 +1,7 @@
-import type { Locale } from '@blog/shared';
-import { highlightCode } from '#markdown-highlight';
-import { useEffect, useRef } from 'react';
-import { COPIED_LABEL, COPY_ARIA, COPY_LABEL, formatMsg } from '../../lib/i18n/messages.js';
+import type { Locale } from "@blog/shared";
+import { highlightCode } from "#markdown-highlight";
+import { useEffect, useRef } from "react";
+import { COPIED_LABEL, COPY_ARIA, COPY_LABEL, formatMsg } from "../../lib/i18n/messages.js";
 
 type MarkdownViewProps = {
   /** Pre-rendered by lib/markdown-html.tsx on the worker. */
@@ -12,8 +12,8 @@ function scrollToHeading(id: string) {
   // scrollIntoView targets the nearest scroll container (the app-shell main),
   // so heading anchors work without depending on window scroll.
   document.getElementById(id)?.scrollIntoView({
-    behavior: 'smooth',
-    block: 'start'
+    behavior: "smooth",
+    block: "start"
   });
 }
 
@@ -32,11 +32,11 @@ function observeCodeBlocks(article: HTMLElement, signal: AbortSignal) {
         const pre = queue.shift();
         if (pre) {
           async function upgradeCodeBlock(pre: HTMLPreElement, signal: AbortSignal) {
-            const code = pre.querySelector('code');
+            const code = pre.querySelector("code");
             if (!code || code.dataset.highlighted || signal.aborted) {
               return;
             }
-            const lang = /language-([\w+#-]+)/.exec(code.className)?.[1] ?? 'text';
+            const lang = /language-([\w+#-]+)/.exec(code.className)?.[1] ?? "text";
             const html = await highlightCode(code.textContent, lang, signal);
             // Abort during the await resolves highlightCode to null (!html); a reply
             // that wins the race before abort is covered by !pre.isConnected (abort
@@ -48,19 +48,19 @@ function observeCodeBlocks(article: HTMLElement, signal: AbortSignal) {
 
             // Keep the server's code-block chrome and copy controls. Only the escaped
             // Shiki code markup and dual-theme styles come back from the browser worker.
-            const doc = new DOMParser().parseFromString(html, 'text/html');
-            const shikiPre = doc.querySelector('pre');
-            const shikiCode = shikiPre?.querySelector('code');
+            const doc = new DOMParser().parseFromString(html, "text/html");
+            const shikiPre = doc.querySelector("pre");
+            const shikiCode = shikiPre?.querySelector("code");
             if (!shikiPre || !shikiCode) {
               return;
             }
             pre.classList.add(...shikiPre.classList);
-            const style = shikiPre.getAttribute('style');
+            const style = shikiPre.getAttribute("style");
             if (style) {
-              pre.setAttribute('style', style);
+              pre.setAttribute("style", style);
             }
             code.innerHTML = shikiCode.innerHTML;
-            code.dataset.highlighted = 'true';
+            code.dataset.highlighted = "true";
           }
 
           await upgradeCodeBlock(pre, signal);
@@ -70,8 +70,8 @@ function observeCodeBlocks(article: HTMLElement, signal: AbortSignal) {
       running = false;
     }
   }
-  const pres = article.querySelectorAll<HTMLPreElement>('pre');
-  if (typeof IntersectionObserver === 'undefined') {
+  const pres = article.querySelectorAll<HTMLPreElement>("pre");
+  if (typeof IntersectionObserver === "undefined") {
     queue.push(...pres);
     void drain();
     return () => {};
@@ -87,7 +87,7 @@ function observeCodeBlocks(article: HTMLElement, signal: AbortSignal) {
       }
       void drain();
     },
-    { rootMargin: '400px 0px' }
+    { rootMargin: "400px 0px" }
   );
   for (const pre of pres) {
     observer.observe(pre);
@@ -98,10 +98,10 @@ function observeCodeBlocks(article: HTMLElement, signal: AbortSignal) {
 /** Copy buttons carry the server-rendered locale; when the UI language
  *  switches (guest preference), relabel them without a re-render. */
 function relabelCopyButtons(locale: Locale, root: HTMLElement) {
-  for (const button of root.querySelectorAll<HTMLButtonElement>('[data-md-copy]')) {
-    button.setAttribute('aria-label', formatMsg(locale, COPY_ARIA));
-    const label = button.querySelector('.md-copy-label');
-    const copied = button.querySelector('.md-copied-label');
+  for (const button of root.querySelectorAll<HTMLButtonElement>("[data-md-copy]")) {
+    button.setAttribute("aria-label", formatMsg(locale, COPY_ARIA));
+    const label = button.querySelector(".md-copy-label");
+    const copied = button.querySelector(".md-copied-label");
     if (label) {
       label.textContent = formatMsg(locale, COPY_LABEL);
     }
@@ -134,21 +134,21 @@ export function MarkdownView({ html }: MarkdownViewProps) {
       if (!target) {
         return;
       }
-      const anchor = target.closest<HTMLAnchorElement>('h2 > a');
+      const anchor = target.closest<HTMLAnchorElement>("h2 > a");
       if (anchor) {
         event.preventDefault();
-        const id = anchor.parentElement?.id ?? '';
-        window.history.pushState('', '', `#${id}`);
+        const id = anchor.parentElement?.id ?? "";
+        window.history.pushState("", "", `#${id}`);
         scrollToHeading(id);
         return;
       }
-      const button = target.closest<HTMLButtonElement>('[data-md-copy]');
+      const button = target.closest<HTMLButtonElement>("[data-md-copy]");
       if (button) {
-        const pre = button.parentElement?.querySelector('pre');
+        const pre = button.parentElement?.querySelector("pre");
         void (async () => {
           try {
-            await navigator.clipboard.writeText(pre?.textContent ?? '');
-            button.dataset.copied = 'true';
+            await navigator.clipboard.writeText(pre?.textContent ?? "");
+            button.dataset.copied = "true";
             setTimeout(() => {
               delete button.dataset.copied;
             }, 1500);
@@ -158,23 +158,23 @@ export function MarkdownView({ html }: MarkdownViewProps) {
         })();
       }
     };
-    article.addEventListener('click', onClick);
+    article.addEventListener("click", onClick);
 
     // Relabel copy buttons when the guest locale switches client-side. The
     // <html lang> attribute carries the BCP-7 tag (zh-CN / en) — collapse it
     // back to the UI locale.
     const langObserver = new MutationObserver(() => {
       const tag = document.documentElement.lang;
-      const locale: Locale = tag.startsWith('zh') ? 'zh' : 'en';
+      const locale: Locale = tag.startsWith("zh") ? "zh" : "en";
       relabelCopyButtons(locale, article);
     });
     langObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['lang']
+      attributeFilter: ["lang"]
     });
 
     return () => {
-      article.removeEventListener('click', onClick);
+      article.removeEventListener("click", onClick);
       langObserver.disconnect();
     };
   }, []);
@@ -191,12 +191,12 @@ export function MarkdownView({ html }: MarkdownViewProps) {
       return;
     }
 
-    const locale: Locale = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
+    const locale: Locale = document.documentElement.lang.startsWith("zh") ? "zh" : "en";
     relabelCopyButtons(locale, article);
 
     let scrollFrame = 0;
     const hash = window.location.hash;
-    if (hash.startsWith('#')) {
+    if (hash.startsWith("#")) {
       scrollFrame = requestAnimationFrame(() => {
         scrollToHeading(decodeURIComponent(hash.slice(1)));
       });
@@ -214,7 +214,7 @@ export function MarkdownView({ html }: MarkdownViewProps) {
   return (
     <article
       ref={articleRef}
-      className='md'
+      className="md"
       // biome-ignore lint/security/noDangerouslySetInnerHtml: rendered on the worker by lib/markdown-html.tsx through react-markdown (no rehype-raw, sanitized urlTransform) — identical XSS posture to the previous client-side render.
       dangerouslySetInnerHTML={{ __html: html }}
     />

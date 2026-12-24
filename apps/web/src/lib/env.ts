@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import "dotenv/config";
 
 type WebEnv = {
   betterAuthSecret: string;
@@ -66,23 +66,23 @@ function requireUrlEnv(name: string): string {
 }
 
 export function getWebEnv(): WebEnv {
-  const allowlist = (process.env.ADMIN_EMAIL_ALLOWLIST ?? '')
-    .split(',')
+  const allowlist = (process.env.ADMIN_EMAIL_ALLOWLIST ?? "")
+    .split(",")
     .map((item) => item.trim().toLowerCase())
     .filter(Boolean);
 
   return {
-    betterAuthSecret: requireEnv('BETTER_AUTH_SECRET'),
+    betterAuthSecret: requireEnv("BETTER_AUTH_SECRET"),
     githubClientId: process.env.GITHUB_CLIENT_ID,
     githubClientSecret: process.env.GITHUB_CLIENT_SECRET,
-    appsWebUrl: requireUrlEnv('APPS_WEB_URL'),
-    authAllowedHosts: process.env.AUTH_ALLOWED_HOSTS?.split(',')
+    appsWebUrl: requireUrlEnv("APPS_WEB_URL"),
+    authAllowedHosts: process.env.AUTH_ALLOWED_HOSTS?.split(",")
       .map((host) => host.trim())
       .filter(Boolean),
     cookieDomain: process.env.COOKIE_DOMAIN,
     adminEmailAllowlist: allowlist,
     assetsBaseUrl: process.env.ASSETS_BASE_URL
-      ? stripWrappedQuotes(process.env.ASSETS_BASE_URL).replace(/\/$/, '')
+      ? stripWrappedQuotes(process.env.ASSETS_BASE_URL).replace(/\/$/, "")
       : undefined,
     resendApiKey: process.env.RESEND_API_KEY,
     mailFrom: process.env.MAIL_FROM

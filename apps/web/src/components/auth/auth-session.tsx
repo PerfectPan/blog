@@ -1,9 +1,9 @@
-import { useEffect, useState, useTransition } from 'react';
-import { useHydrated, useNavigate } from '@tanstack/react-router';
-import { authErrorMessage, type Msg } from '../../lib/i18n/messages.js';
-import { useLocale, useT } from '../../lib/i18n/context.js';
-import { useRefreshSession, useSessionUser } from '../../lib/session-user.js';
-import { Page } from '../layout/page';
+import { useEffect, useState, useTransition } from "react";
+import { useHydrated, useNavigate } from "@tanstack/react-router";
+import { authErrorMessage, type Msg } from "../../lib/i18n/messages.js";
+import { useLocale, useT } from "../../lib/i18n/context.js";
+import { useRefreshSession, useSessionUser } from "../../lib/session-user.js";
+import { Page } from "../layout/page";
 
 /**
  * The state, the signed-in redirect and the checking placeholder every auth
@@ -17,8 +17,8 @@ export function useAuthFormState(searchError: string | undefined, signedInPath: 
   const sessionUser = useSessionUser();
   const refreshSession = useRefreshSession();
   const hydrated = useHydrated();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(searchError ? authErrorMessage(locale, searchError) : null);
   const [isPending, startTransition] = useTransition();
 
@@ -30,7 +30,7 @@ export function useAuthFormState(searchError: string | undefined, signedInPath: 
 
   const checking = sessionUser?.id ? (
     <Page>
-      <p className='text-muted-foreground/60'>{t(checkingMessage)}</p>
+      <p className="text-muted-foreground/60">{t(checkingMessage)}</p>
     </Page>
   ) : undefined;
 

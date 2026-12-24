@@ -8,7 +8,7 @@ const MAX_ATTEMPTS = 5;
 const store = new Map<string, AttemptRecord>();
 
 function normalizeIp(ip: string | null): string {
-  return (ip ?? 'unknown').trim() || 'unknown';
+  return (ip ?? "unknown").trim() || "unknown";
 }
 
 export function isUnlockRateLimited(slug: string, ip: string | null): boolean {

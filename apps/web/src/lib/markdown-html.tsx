@@ -1,9 +1,9 @@
-import type { Locale } from '@blog/shared';
-import type { ReactElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
-import { CommentMarkdownBody } from '../components/comments/comment-markdown';
-import { Markdown } from '../components/markdown/markdown';
-import { LocaleProvider } from './i18n/context.js';
+import type { Locale } from "@blog/shared";
+import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { CommentMarkdownBody } from "../components/comments/comment-markdown";
+import { Markdown } from "../components/markdown/markdown";
+import { LocaleProvider } from "./i18n/context.js";
 
 /**
  * SERVER-ONLY markdown → HTML rendering.
@@ -31,7 +31,7 @@ function wrapWithLocale(locale: Locale, element: ReactElement) {
 /** Render a post body (GFM + math + code-block chrome) to HTML. */
 export function renderPostHtml(content: string, locale: Locale): string {
   if (!content) {
-    return '';
+    return "";
   }
   return wrapWithLocale(locale, <Markdown content={content} />);
 }
@@ -39,7 +39,7 @@ export function renderPostHtml(content: string, locale: Locale): string {
 /** Render a comment body (inline GFM only, no katex/shiki) to inner HTML. */
 export function renderCommentHtml(content: string): string {
   if (!content) {
-    return '';
+    return "";
   }
   return renderToStaticMarkup(<CommentMarkdownBody content={content} />);
 }

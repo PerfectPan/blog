@@ -1,4 +1,4 @@
-import type { CommentStatus, PostVisibility, Role, SessionUser } from './types.js';
+import type { CommentStatus, PostVisibility, Role, SessionUser } from "./types.js";
 
 const ROLE_WEIGHT: Record<Role, number> = {
   member: 10,
@@ -6,12 +6,12 @@ const ROLE_WEIGHT: Record<Role, number> = {
   admin: 30
 };
 
-export const PASSWORD_UNLOCK_COOKIE_PREFIX = 'blog_unlock_';
+export const PASSWORD_UNLOCK_COOKIE_PREFIX = "blog_unlock_";
 
 export const VISIBILITY_TO_MIN_ROLE: Partial<Record<PostVisibility, Role>> = {
-  member: 'member',
-  vip: 'vip',
-  admin: 'admin'
+  member: "member",
+  vip: "vip",
+  admin: "admin"
 };
 
 export function isRoleAtLeast(currentRole: Role, requiredRole: Role): boolean {
@@ -19,11 +19,11 @@ export function isRoleAtLeast(currentRole: Role, requiredRole: Role): boolean {
 }
 
 export function canAccessVisibility(visibility: PostVisibility, role?: Role | null): boolean {
-  if (visibility === 'public') {
+  if (visibility === "public") {
     return true;
   }
 
-  if (visibility === 'password') {
+  if (visibility === "password") {
     return false;
   }
 
@@ -59,10 +59,10 @@ export function canAccessComments(
   role: Role | null | undefined,
   unlocked: boolean
 ): boolean {
-  if (visibility === 'public') {
+  if (visibility === "public") {
     return true;
   }
-  if (visibility === 'password') {
+  if (visibility === "password") {
     return unlocked;
   }
   return canAccessVisibility(visibility, role);
@@ -70,10 +70,10 @@ export function canAccessComments(
 
 /** Only `visible` comments are shown to non-admins; admins see all statuses. */
 export function isCommentVisibleTo(status: CommentStatus, role: Role | null | undefined): boolean {
-  if (role === 'admin') {
+  if (role === "admin") {
     return true;
   }
-  return status === 'visible';
+  return status === "visible";
 }
 
 /**
@@ -85,5 +85,5 @@ export function canManageComment(commentUserId: string, sessionUser: SessionUser
   if (!sessionUser) {
     return false;
   }
-  return commentUserId === sessionUser.id || sessionUser.role === 'admin';
+  return commentUserId === sessionUser.id || sessionUser.role === "admin";
 }

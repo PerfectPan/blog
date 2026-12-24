@@ -1,4 +1,4 @@
-import type { PostSummary } from './types.js';
+import type { PostSummary } from "./types.js";
 
 export const PAGE_SIZE = 20;
 export const SEARCH_LIMIT = 8;
@@ -23,7 +23,7 @@ export function filterByQuery(posts: PostSummary[], q: string): PostSummary[] {
     return posts;
   }
   return posts.filter((post) =>
-    [post.title, post.description, post.tags.join(' ')].join(' ').toLowerCase().includes(needle)
+    [post.title, post.description, post.tags.join(" ")].join(" ").toLowerCase().includes(needle)
   );
 }
 

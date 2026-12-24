@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
-import { useEffect } from 'react';
-import { Footer } from './footer';
-import { Header } from './header';
-import { TraceBackground } from '../background/trace-background';
+import type { ReactNode } from "react";
+import { useEffect } from "react";
+import { Footer } from "./footer";
+import { Header } from "./header";
+import { TraceBackground } from "../background/trace-background";
 
 type AppLayoutProps = {
   children: ReactNode;
@@ -21,11 +21,11 @@ export function AppLayout({ children }: AppLayoutProps) {
   // never race React before handlers are attached (same idea as the editor's
   // useHydrated gate).
   useEffect(() => {
-    document.documentElement.dataset.hydrated = 'true';
+    document.documentElement.dataset.hydrated = "true";
   }, []);
 
   return (
-    <div className='relative z-[1] flex h-dvh flex-col'>
+    <div className="relative z-[1] flex h-dvh flex-col">
       <TraceBackground />
       <Header />
       {/* Stable gutter: classic (non-overlay) scrollbars would otherwise
@@ -33,7 +33,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           jumps the content and makes the backdrop regrow its traces.
           overscroll-y-contain keeps main's own bounce but stops the scroll
           chaining up to the root (see html in styles.css). */}
-      <main className='min-h-0 flex-1 overflow-y-auto overscroll-y-contain bg-transparent [scrollbar-gutter:stable]'>
+      <main className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain bg-transparent [scrollbar-gutter:stable]">
         {children}
       </main>
       <Footer />

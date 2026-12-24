@@ -1,13 +1,13 @@
-import type { CommentThread, SessionUser } from '@blog/shared';
-import { useT } from '../../lib/i18n/context.js';
+import type { CommentThread, SessionUser } from "@blog/shared";
+import { useT } from "../../lib/i18n/context.js";
 import {
   DELETE_COMMENT_CONFIRM,
   DELETE_REPLY_CONFIRM,
   REPLY_ACTION,
   REPLY_PLACEHOLDER
-} from '../../lib/i18n/messages.js';
-import { Composer } from './comment-composer';
-import { CommentView } from './comment-view';
+} from "../../lib/i18n/messages.js";
+import { Composer } from "./comment-composer";
+import { CommentView } from "./comment-view";
 
 type CommentItemProps = {
   thread: CommentThread;
@@ -29,7 +29,7 @@ export function CommentItem({
   replySubmitting
 }: CommentItemProps) {
   const t = useT();
-  const canAct = sessionUser != null && (thread.isOwn || sessionUser.role === 'admin');
+  const canAct = sessionUser != null && (thread.isOwn || sessionUser.role === "admin");
   const showReplyBox = sessionUser != null && replyingTo === thread.id;
 
   async function handleDelete() {
@@ -45,7 +45,7 @@ export function CommentItem({
   }
 
   return (
-    <li className='flex flex-col gap-2'>
+    <li className="flex flex-col gap-2">
       <CommentView
         comment={thread}
         canAct={canAct}
@@ -57,7 +57,7 @@ export function CommentItem({
       {/* Replies and the open reply box hang off one continuous thread line
           (no background slab — the cards themselves carry the chrome). */}
       {showReplyBox || thread.replies.length > 0 ? (
-        <div className='ml-10 flex flex-col gap-3 border-l border-border pl-3.5'>
+        <div className="ml-10 flex flex-col gap-3 border-l border-border pl-3.5">
           {showReplyBox ? (
             <Composer
               placeholder={t(REPLY_PLACEHOLDER, { name: thread.author.name })}
@@ -68,7 +68,7 @@ export function CommentItem({
             />
           ) : null}
           {thread.replies.map((reply) => {
-            const replyCanAct = sessionUser != null && (reply.isOwn || sessionUser.role === 'admin');
+            const replyCanAct = sessionUser != null && (reply.isOwn || sessionUser.role === "admin");
             return (
               <CommentView
                 key={reply.id}

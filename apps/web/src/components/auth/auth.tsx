@@ -1,5 +1,5 @@
-import { Link } from '@tanstack/react-router';
-import { authClient } from '../../lib/auth-client.js';
+import { Link } from "@tanstack/react-router";
+import { authClient } from "../../lib/auth-client.js";
 import {
   CHECKING_SESSION,
   GITHUB_SIGN_IN_FAILED,
@@ -9,14 +9,14 @@ import {
   SIGN_IN_FAILED,
   SIGNING_IN,
   SIGNUP_LINK
-} from '../../lib/i18n/messages.js';
-import { AuthForm } from './auth-form';
-import { EmailPasswordFields } from './email-password-fields';
-import { useAuthFormState } from './auth-session';
-import { Page } from '../layout/page';
+} from "../../lib/i18n/messages.js";
+import { AuthForm } from "./auth-form";
+import { EmailPasswordFields } from "./email-password-fields";
+import { useAuthFormState } from "./auth-session";
+import { Page } from "../layout/page";
 
 export function LoginPage({ searchError }: { searchError?: string }) {
-  const auth = useAuthFormState(searchError, '/blog', CHECKING_SESSION);
+  const auth = useAuthFormState(searchError, "/blog", CHECKING_SESSION);
 
   if (auth.checking) {
     return auth.checking;
@@ -27,7 +27,7 @@ export function LoginPage({ searchError }: { searchError?: string }) {
       const result = await authClient.signIn.email({
         email: auth.email,
         password: auth.password,
-        callbackURL: '/blog'
+        callbackURL: "/blog"
       });
 
       if (result.error) {
@@ -40,13 +40,13 @@ export function LoginPage({ searchError }: { searchError?: string }) {
   return (
     <Page>
       <AuthForm
-        promptCommand='ssh member@perfectpan.org'
+        promptCommand="ssh member@perfectpan.org"
         hint={auth.t(LOGIN_HINT)}
         hydrated={auth.hydrated}
         isPending={auth.isPending}
         setError={auth.setError}
         error={auth.error}
-        errorCallbackURL='/login'
+        errorCallbackURL="/login"
         githubFailMessage={GITHUB_SIGN_IN_FAILED}
         submitLabel={auth.isPending ? auth.t(SIGNING_IN) : auth.t(SIGN_IN)}
         onEmailSubmit={onEmailSubmit}
@@ -56,13 +56,13 @@ export function LoginPage({ searchError }: { searchError?: string }) {
             setEmail={auth.setEmail}
             password={auth.password}
             setPassword={auth.setPassword}
-            passwordAutoComplete='current-password'
+            passwordAutoComplete="current-password"
           />
         }
         footer={
-          <p className='mb-1 mt-4 text-xs'>
-            <span className='text-muted-foreground/60'>{auth.t(NO_ACCOUNT_YET)}</span>{' '}
-            <Link to='/signup' className='text-muted-foreground hover:text-foreground'>
+          <p className="mb-1 mt-4 text-xs">
+            <span className="text-muted-foreground/60">{auth.t(NO_ACCOUNT_YET)}</span>{" "}
+            <Link to="/signup" className="text-muted-foreground hover:text-foreground">
               {auth.t(SIGNUP_LINK)}
             </Link>
           </p>

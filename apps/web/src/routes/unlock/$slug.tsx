@@ -1,33 +1,33 @@
-import { createFileRoute, getRouteApi, useParams } from '@tanstack/react-router';
-import { UnlockPage } from '../../components/auth/unlock-page';
-import { buildUnlockCookieHeader, createUnlockCookieValue } from '../../lib/unlock-cookie.js';
-import { clearUnlockFailures, isUnlockRateLimited, recordUnlockFailure } from '../../lib/unlock-rate-limit.js';
+import { createFileRoute, getRouteApi, useParams } from "@tanstack/react-router";
+import { UnlockPage } from "../../components/auth/unlock-page";
+import { buildUnlockCookieHeader, createUnlockCookieValue } from "../../lib/unlock-cookie.js";
+import { clearUnlockFailures, isUnlockRateLimited, recordUnlockFailure } from "../../lib/unlock-rate-limit.js";
 
 function getClientIp(request: Request): string | null {
-  const forwardedFor = request.headers.get('x-forwarded-for');
+  const forwardedFor = request.headers.get("x-forwarded-for");
   if (forwardedFor) {
     // split(',') on a non-empty string always yields a first element.
-    return forwardedFor.split(',')[0]!.trim();
+    return forwardedFor.split(",")[0]!.trim();
   }
 
-  return request.headers.get('x-real-ip');
+  return request.headers.get("x-real-ip");
 }
 
-const routeApi = getRouteApi('/unlock/$slug');
+const routeApi = getRouteApi("/unlock/$slug");
 
 function UnlockRoute() {
-  const { slug } = useParams({ from: '/unlock/$slug' });
+  const { slug } = useParams({ from: "/unlock/$slug" });
   const search = routeApi.useSearch() as Record<string, string | undefined>;
   return <UnlockPage slug={slug} search={search} />;
 }
 
-export const Route = createFileRoute('/unlock/$slug')({
+export const Route = createFileRoute("/unlock/$slug")({
   server: {
     handlers: {
       POST: async ({ request, params }) => {
         const formData = await request.formData();
-        const rawPassword = formData.get('password');
-        const password = (typeof rawPassword === 'string' ? rawPassword : '').trim();
+        const rawPassword = formData.get("password");
+        const password = (typeof rawPassword === "string" ? rawPassword : "").trim();
         const slug = params.slug;
         const ip = getClientIp(request);
 
@@ -36,12 +36,12 @@ export const Route = createFileRoute('/unlock/$slug')({
         }
 
         if (isUnlockRateLimited(slug, ip)) {
-          return new Response('Too many failed unlock attempts', {
+          return new Response("Too many failed unlock attempts", {
             status: 429
           });
         }
 
-        const { verifyPostPassword } = await import('../../lib/content-service.js');
+        const { verifyPostPassword } = await import("../../lib/content-service.js");
         const isValid = await verifyPostPassword(slug, password);
         if (!isValid) {
           recordUnlockFailure(slug, ip);
@@ -54,7 +54,7 @@ export const Route = createFileRoute('/unlock/$slug')({
         return new Response(null, {
           status: 303,
           headers: {
-            'set-cookie': cookie,
+            "set-cookie": cookie,
             location: `/blog/${slug}`
           }
         });

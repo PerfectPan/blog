@@ -1,5 +1,5 @@
-import { defineLint, fmt as sharedFmt } from '@perfectpan/lint-config/vite-plus';
-import { defineConfig } from 'vite-plus';
+import { defineLint, fmt as sharedFmt } from "@perfectpan/lint-config/vite-plus";
+import { defineConfig } from "vite-plus";
 
 // Workspace-root Vite+ config: one home for the repo-wide vp settings.
 // - test: node-mode unit tests for packages/ and apps/web/tests with mocked
@@ -15,69 +15,74 @@ export default defineConfig({
   staged: {
     // Typed glob (not the docs' '*'): extension-less paths such as the
     // .claude/skills/* symlinks make lint-staged fail with a git error.
-    '*.{mjs,js,jsx,mts,ts,tsx,css,json}': 'vp check --fix'
+    "*.{mjs,js,jsx,mts,ts,tsx,css,json}": "vp check --fix"
   },
   test: {
-    include: ['packages/**/*.test.ts', 'apps/web/tests/**/*.test.ts'],
-    environment: 'node'
+    include: ["packages/**/*.test.ts", "apps/web/tests/**/*.test.ts"],
+    environment: "node"
   },
   fmt: {
     ...sharedFmt,
-    // Keep quotes single in JS and JSX on top of the shared style.
-    singleQuote: true,
-    jsxSingleQuote: true,
     // Code files only: markdown docs (mostly Chinese prose), report HTML and
     // CI YAML were never auto-formatted, and reflowing them would create
     // unrelated churn.
-    ignorePatterns: ['**/routeTree.gen.ts', '**/*.md', '**/*.html', '**/*.yml', '**/*.yaml', 'docs/reports/**']
+    ignorePatterns: [
+      ...sharedFmt.ignorePatterns,
+      "**/routeTree.gen.ts",
+      "**/*.md",
+      "**/*.html",
+      "**/*.yml",
+      "**/*.yaml",
+      "docs/reports/**"
+    ]
   },
   lint: defineLint({
-    jsPlugins: ['@shadcn/lint'],
+    jsPlugins: ["@shadcn/lint"],
     settings: {
       shadcn: {
-        mergeFunctions: ['cn']
+        mergeFunctions: ["cn"]
       }
     },
     rules: {
-      'shadcn/no-arbitrary-values': [
-        'error',
+      "shadcn/no-arbitrary-values": [
+        "error",
         {
           allow: [
-            'layout',
-            'transition',
-            'shadow',
-            'text-[min(',
-            'text-[0.85em]',
-            'text-[min(11px,calc((100vw-32px)/34.5))]',
-            'bg-[#e5544b]',
-            'bg-[#d8a03c]',
-            'bg-[#47a258]',
-            'bg-[color-mix(in_srgb,var(--primary)_6%,transparent)]',
-            'hover:bg-[color-mix(in_srgb,var(--destructive)_10%,transparent)]',
-            'border-[color-mix(in_srgb,var(--primary)_50%,transparent)]',
-            'border-[color-mix(in_srgb,var(--destructive)_45%,transparent)]'
+            "layout",
+            "transition",
+            "shadow",
+            "text-[min(",
+            "text-[0.85em]",
+            "text-[min(11px,calc((100vw-32px)/34.5))]",
+            "bg-[#e5544b]",
+            "bg-[#d8a03c]",
+            "bg-[#47a258]",
+            "bg-[color-mix(in_srgb,var(--primary)_6%,transparent)]",
+            "hover:bg-[color-mix(in_srgb,var(--destructive)_10%,transparent)]",
+            "border-[color-mix(in_srgb,var(--primary)_50%,transparent)]",
+            "border-[color-mix(in_srgb,var(--destructive)_45%,transparent)]"
           ]
         }
       ],
-      'shadcn/no-raw-colors': 'error',
-      'shadcn/no-unknown-classes': 'error',
-      'shadcn/require-static-classes': 'error'
+      "shadcn/no-raw-colors": "error",
+      "shadcn/no-unknown-classes": "error",
+      "shadcn/require-static-classes": "error"
     },
     overrides: [
       {
         // shadcn-generated UI primitives export a family of related components from one file by design.
-        files: ['**/src/components/ui/**/*.tsx'],
-        plugins: ['react'],
-        rules: { 'react/no-multi-comp': 'off' }
+        files: ["**/src/components/ui/**/*.tsx"],
+        plugins: ["react"],
+        rules: { "react/no-multi-comp": "off" }
       }
     ],
     ignorePatterns: [
-      '**/dist/**',
-      '**/.wrangler/**',
-      '**/routeTree.gen.ts',
-      '**/worker-configuration.d.ts',
-      'test-results/**',
-      'public/**'
+      "**/dist/**",
+      "**/.wrangler/**",
+      "**/routeTree.gen.ts",
+      "**/worker-configuration.d.ts",
+      "test-results/**",
+      "public/**"
     ]
   })
 });

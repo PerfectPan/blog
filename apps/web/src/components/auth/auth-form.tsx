@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
-import type { Msg } from '../../lib/i18n/messages.js';
-import { Prompt } from '../layout/prompt';
-import { AuthError } from './auth-error';
-import { GithubAuthButton } from './github-auth-button';
+import type { ReactNode } from "react";
+import type { Msg } from "../../lib/i18n/messages.js";
+import { Prompt } from "../layout/prompt";
+import { AuthError } from "./auth-error";
+import { GithubAuthButton } from "./github-auth-button";
 
 /**
  * The shell both auth forms fill in: the terminal prompt with its hint, the
@@ -27,13 +27,13 @@ export function AuthForm(props: {
 }) {
   return (
     <>
-      <Prompt user='guest' host='perfectpan.org' cwd='~ %' typed>
+      <Prompt user="guest" host="perfectpan.org" cwd="~ %" typed>
         {props.promptCommand}
       </Prompt>
-      <p className='mb-1 text-xs text-muted-foreground/60 mt-2'>{props.hint}</p>
+      <p className="mb-1 text-xs text-muted-foreground/60 mt-2">{props.hint}</p>
       <form
-        className='mt-4'
-        method='post'
+        className="mt-4"
+        method="post"
         onSubmit={(event) => {
           event.preventDefault();
           props.setError(null);
@@ -41,12 +41,12 @@ export function AuthForm(props: {
         }}
       >
         {/* Keep native submission and controlled input changes behind hydration. */}
-        <fieldset disabled={!props.hydrated} className='m-0 min-w-0 border-0 p-0'>
+        <fieldset disabled={!props.hydrated} className="m-0 min-w-0 border-0 p-0">
           {props.fields}
-          <div className='mt-5 flex flex-wrap gap-3'>
+          <div className="mt-5 flex flex-wrap gap-3">
             <button
-              type='submit'
-              className='cursor-pointer rounded-lg border border-primary bg-primary px-3.5 py-1.75 text-sm text-primary-foreground transition duration-100 hover:brightness-95'
+              type="submit"
+              className="cursor-pointer rounded-lg border border-primary bg-primary px-3.5 py-1.75 text-sm text-primary-foreground transition duration-100 hover:brightness-95"
               disabled={props.isPending}
             >
               {props.submitLabel}

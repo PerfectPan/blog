@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 
 /** Keeps the lazy ConfirmDialog mounted after its first opening so radix can
  *  animate the close; renders nothing before that. */

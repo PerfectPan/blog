@@ -1,5 +1,5 @@
-import { createStartHandler, defaultStreamHandler } from '@tanstack/react-start/server';
-import { articleCacheKey, matchArticleCache, putArticleCache, toCacheablePair } from './lib/page-cache.js';
+import { createStartHandler, defaultStreamHandler } from "@tanstack/react-start/server";
+import { articleCacheKey, matchArticleCache, putArticleCache, toCacheablePair } from "./lib/page-cache.js";
 
 const handler = createStartHandler(defaultStreamHandler);
 

@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import type { CommentThread, SessionUser } from '@blog/shared';
-import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
-import { createCommentServerFn, deleteCommentServerFn, getCommentsServerFn } from '../../lib/comments-service.js';
-import { Composer } from './comment-composer';
-import { CommentItem } from './comment-item';
-import { useT } from '../../lib/i18n/context.js';
+import type { CommentThread, SessionUser } from "@blog/shared";
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { createCommentServerFn, deleteCommentServerFn, getCommentsServerFn } from "../../lib/comments-service.js";
+import { Composer } from "./comment-composer";
+import { CommentItem } from "./comment-item";
+import { useT } from "../../lib/i18n/context.js";
 import {
   DELETE_FAILED,
   LOAD_MORE_FAILED,
@@ -16,8 +16,8 @@ import {
   NEW_COMMENT_PLACEHOLDER,
   NO_COMMENTS,
   SUBMIT_COMMENT
-} from '../../lib/i18n/messages.js';
-import { Prompt } from '../layout/prompt';
+} from "../../lib/i18n/messages.js";
+import { Prompt } from "../layout/prompt";
 
 type CommentsProps = {
   slug: string;
@@ -113,13 +113,13 @@ export function Comments({ slug, initialComments, initialHasMore, initialTotal, 
   }
 
   return (
-    <section className='mt-10'>
-      <Prompt cwd='~ %' className='mb-4'>
+    <section className="mt-10">
+      <Prompt cwd="~ %" className="mb-4">
         comments --on {slug}
-      </Prompt>{' '}
-      <span className='text-muted-foreground/60'>({total})</span>
+      </Prompt>{" "}
+      <span className="text-muted-foreground/60">({total})</span>
       {sessionUser ? (
-        <div className='mb-6'>
+        <div className="mb-6">
           <Composer
             placeholder={t(NEW_COMMENT_PLACEHOLDER)}
             submitLabel={t(SUBMIT_COMMENT)}
@@ -128,16 +128,16 @@ export function Comments({ slug, initialComments, initialHasMore, initialTotal, 
           />
         </div>
       ) : (
-        <p className='text-muted-foreground/60 mb-6'>
-          # <Link to='/login'>{t(LOGIN_LINK)}</Link>
+        <p className="text-muted-foreground/60 mb-6">
+          # <Link to="/login">{t(LOGIN_LINK)}</Link>
           {t(LOGIN_HINT_SUFFIX)}
         </p>
       )}
-      {topError ? <p className='my-2.5 text-sm text-destructive mb-4'>{topError}</p> : null}
+      {topError ? <p className="my-2.5 text-sm text-destructive mb-4">{topError}</p> : null}
       {threads.length === 0 ? (
-        <p className='text-muted-foreground/60 py-8 text-center'># {t(NO_COMMENTS)}</p>
+        <p className="text-muted-foreground/60 py-8 text-center"># {t(NO_COMMENTS)}</p>
       ) : (
-        <ul className='flex flex-col gap-3'>
+        <ul className="flex flex-col gap-3">
           {threads.map((thread) => (
             <CommentItem
               key={thread.id}
@@ -153,14 +153,14 @@ export function Comments({ slug, initialComments, initialHasMore, initialTotal, 
         </ul>
       )}
       {hasMore ? (
-        <div className='mt-6 text-center'>
+        <div className="mt-6 text-center">
           <button
-            type='button'
+            type="button"
             onClick={handleLoadMore}
             disabled={loadingMore}
-            className='cursor-pointer rounded-lg border border-border bg-secondary px-3.5 py-1.75 text-sm text-foreground transition-[border-color,color] duration-100 hover:border-primary hover:text-primary'
+            className="cursor-pointer rounded-lg border border-border bg-secondary px-3.5 py-1.75 text-sm text-foreground transition-[border-color,color] duration-100 hover:border-primary hover:text-primary"
           >
-            {loadingMore ? t(LOADING) : 'tail -f'}
+            {loadingMore ? t(LOADING) : "tail -f"}
           </button>
         </div>
       ) : null}

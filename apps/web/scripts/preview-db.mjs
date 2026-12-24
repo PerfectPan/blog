@@ -11,57 +11,57 @@
  * every other table holds accounts, sessions or comments, and non-public
  * posts can carry a password.
  */
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { unstable_readConfig } from 'wrangler';
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { unstable_readConfig } from "wrangler";
 
 const POST_COLUMNS = [
-  'slug',
-  'title',
-  'description',
-  'body',
-  'visibility',
-  'status',
-  'tags',
-  'publishedAt',
-  'createdAt',
-  'updatedAt'
+  "slug",
+  "title",
+  "description",
+  "body",
+  "visibility",
+  "status",
+  "tags",
+  "publishedAt",
+  "createdAt",
+  "updatedAt"
 ];
 
-const config = unstable_readConfig({ config: 'wrangler.jsonc' });
-const production = config.d1_databases.find((d) => d.binding === 'DB');
-const preview = config.previews?.d1_databases?.find((d) => d.binding === 'DB');
-const previewBucket = config.previews?.r2_buckets?.find((b) => b.binding === 'MEDIA_BUCKET');
+const config = unstable_readConfig({ config: "wrangler.jsonc" });
+const production = config.d1_databases.find((d) => d.binding === "DB");
+const preview = config.previews?.d1_databases?.find((d) => d.binding === "DB");
+const previewBucket = config.previews?.r2_buckets?.find((b) => b.binding === "MEDIA_BUCKET");
 if (!production || !preview || !previewBucket) {
-  throw new Error('wrangler.jsonc needs DB and MEDIA_BUCKET bindings at the top level and in previews');
+  throw new Error("wrangler.jsonc needs DB and MEDIA_BUCKET bindings at the top level and in previews");
 }
 
 // Post bodies reference media as /api/asset/<key> (routes/api/asset/$.ts).
 const ASSET_REF = /\/api\/asset\/([^\s)"'<>]+)/g;
 
-const work = mkdtempSync(join(tmpdir(), 'preview-db-'));
+const work = mkdtempSync(join(tmpdir(), "preview-db-"));
 
 const wrangler = (args, options = {}) =>
-  execFileSync('pnpm', ['exec', 'wrangler', ...args], {
-    encoding: 'utf8',
-    stdio: options.capture ? ['ignore', 'pipe', 'inherit'] : 'inherit',
-    env: { ...process.env, CI: '1' }
+  execFileSync("pnpm", ["exec", "wrangler", ...args], {
+    encoding: "utf8",
+    stdio: options.capture ? ["ignore", "pipe", "inherit"] : "inherit",
+    env: { ...process.env, CI: "1" }
   });
 
-const sqlString = (value) => (value == null ? 'NULL' : `'${String(value).replaceAll("'", "''")}'`);
+const sqlString = (value) => (value == null ? "NULL" : `'${String(value).replaceAll("'", "''")}'`);
 
 function syncPosts() {
   const out = wrangler(
     [
-      'd1',
-      'execute',
+      "d1",
+      "execute",
       production.database_name,
-      '--remote',
-      '--json',
-      '--command',
-      `SELECT ${POST_COLUMNS.map((c) => `"${c}"`).join(', ')} FROM "post" WHERE "visibility" = 'public' AND "status" = 'published'`
+      "--remote",
+      "--json",
+      "--command",
+      `SELECT ${POST_COLUMNS.map((c) => `"${c}"`).join(", ")} FROM "post" WHERE "visibility" = 'public' AND "status" = 'published'`
     ],
     { capture: true }
   );
@@ -70,20 +70,20 @@ function syncPosts() {
     'DELETE FROM "post";',
     ...rows.map(
       (row) =>
-        `INSERT INTO "post" (${POST_COLUMNS.map((c) => `"${c}"`).join(', ')}) VALUES (${POST_COLUMNS.map((c) => sqlString(row[c])).join(', ')});`
+        `INSERT INTO "post" (${POST_COLUMNS.map((c) => `"${c}"`).join(", ")}) VALUES (${POST_COLUMNS.map((c) => sqlString(row[c])).join(", ")});`
     )
   ];
-  const file = join(work, 'posts.sql');
-  writeFileSync(file, `${statements.join('\n')}\n`);
+  const file = join(work, "posts.sql");
+  writeFileSync(file, `${statements.join("\n")}\n`);
   wrangler([
-    'd1',
-    'execute',
+    "d1",
+    "execute",
     preview.database_name,
-    '--remote',
-    '--file',
+    "--remote",
+    "--file",
     file,
-    '-c',
-    'wrangler.preview-migrations.jsonc'
+    "-c",
+    "wrangler.preview-migrations.jsonc"
   ]);
   console.log(`Copied ${rows.length} public posts into ${preview.database_name}.`);
   return rows;
@@ -100,18 +100,18 @@ async function syncMedia(rows) {
       console.warn(`skip ${key}: production returned ${response.status}`);
       continue;
     }
-    const file = join(work, 'object');
+    const file = join(work, "object");
     writeFileSync(file, Buffer.from(await response.arrayBuffer()));
     wrangler([
-      'r2',
-      'object',
-      'put',
+      "r2",
+      "object",
+      "put",
       `${previewBucket.bucket_name}/${key}`,
-      '--remote',
-      '--file',
+      "--remote",
+      "--file",
       file,
-      '--content-type',
-      response.headers.get('content-type') ?? 'application/octet-stream'
+      "--content-type",
+      response.headers.get("content-type") ?? "application/octet-stream"
     ]);
     copied += 1;
   }
@@ -120,10 +120,10 @@ async function syncMedia(rows) {
 
 try {
   const command = process.argv[2];
-  if (command === 'sync-posts') {
+  if (command === "sync-posts") {
     await syncMedia(syncPosts());
   } else {
-    console.error('usage: node scripts/preview-db.mjs sync-posts');
+    console.error("usage: node scripts/preview-db.mjs sync-posts");
     process.exitCode = 1;
   }
 } finally {

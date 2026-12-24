@@ -1,22 +1,22 @@
-import { createFileRoute, getRouteApi } from '@tanstack/react-router';
-import { z } from 'zod';
-import { LoginPage } from '../components/auth/auth';
+import { createFileRoute, getRouteApi } from "@tanstack/react-router";
+import { z } from "zod";
+import { LoginPage } from "../components/auth/auth";
 
-const routeApi = getRouteApi('/login');
+const routeApi = getRouteApi("/login");
 
 function LoginRoute() {
   const { error } = routeApi.useSearch();
   return <LoginPage searchError={error} />;
 }
 
-export const Route = createFileRoute('/login')({
+export const Route = createFileRoute("/login")({
   server: {
     handlers: {
       POST: async () =>
         new Response(null, {
           status: 307,
           headers: {
-            location: '/api/auth/sign-in/email'
+            location: "/api/auth/sign-in/email"
           }
         })
     }

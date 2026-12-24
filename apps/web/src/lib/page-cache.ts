@@ -1,5 +1,5 @@
-import { getRequest } from '@tanstack/react-start/server';
-import { parseCookies } from './unlock-cookie.js';
+import { getRequest } from "@tanstack/react-start/server";
+import { parseCookies } from "./unlock-cookie.js";
 
 /**
  * Edge cache for article pages. SSR of a long post (shiki aside, just the
@@ -12,13 +12,13 @@ import { parseCookies } from './unlock-cookie.js';
 // writes them anymore, but they stay listed so stale browser cookies don't
 // force a year-long cache bypass. ANY other cookie — session, per-post
 // unlock — means the response could be personalized, so bypass the cache.
-const BENIGN_COOKIES = new Set(['blog-dark', 'blog-skin']);
+const BENIGN_COOKIES = new Set(["blog-dark", "blog-skin"]);
 
 // The namespace is build-scoped via __ARTICLE_CACHE_BUILD_ID__ (vite define):
 // every deploy gets a fresh edge cache, so a cached response can never
 // reference asset hashes from a previous deployment's bundle.
 const cachePromise: Promise<Cache> | null =
-  'caches' in globalThis ? caches.open(`article-page-${__ARTICLE_CACHE_BUILD_ID__}`) : null;
+  "caches" in globalThis ? caches.open(`article-page-${__ARTICLE_CACHE_BUILD_ID__}`) : null;
 
 async function getCache(): Promise<Cache | undefined> {
   return (await cachePromise) ?? undefined;
@@ -31,14 +31,14 @@ function isArticlePath(url: URL): boolean {
 
 /** Returns the cache key request, or null when this request must bypass. */
 export async function articleCacheKey(request: Request): Promise<Request | null> {
-  if (request.method !== 'GET') {
+  if (request.method !== "GET") {
     return null;
   }
   const url = new URL(request.url);
   if (!isArticlePath(url)) {
     return null;
   }
-  const cookieHeader = request.headers.get('cookie');
+  const cookieHeader = request.headers.get("cookie");
   if (cookieHeader) {
     for (const [name] of Object.entries(parseCookies(cookieHeader))) {
       if (!BENIGN_COOKIES.has(name)) {
@@ -61,13 +61,13 @@ export async function toCacheablePair(res: Response): Promise<{
   serve: Response;
   store: Response;
 } | null> {
-  const contentType = res.headers.get('content-type') ?? '';
-  if (res.status !== 200 || !contentType.includes('text/html')) {
+  const contentType = res.headers.get("content-type") ?? "";
+  if (res.status !== 200 || !contentType.includes("text/html")) {
     return null;
   }
   const body = await res.arrayBuffer();
   const headers = new Headers(res.headers);
-  headers.set('cache-control', 'public, max-age=604800');
+  headers.set("cache-control", "public, max-age=604800");
   return {
     serve: new Response(body, { status: res.status, headers: res.headers }),
     store: new Response(body, { status: res.status, headers })
@@ -90,7 +90,7 @@ export async function matchArticleCache(key: Request): Promise<Response | undefi
   // the TTL expires. `no-cache` = revalidate with the worker on every load;
   // the worker answers from the edge cache at ~zero cost.
   const headers = new Headers(hit.headers);
-  headers.set('cache-control', 'no-cache');
+  headers.set("cache-control", "no-cache");
   return new Response(hit.body, { status: hit.status, headers });
 }
 

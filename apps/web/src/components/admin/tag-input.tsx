@@ -1,5 +1,5 @@
-import { X } from 'lucide-react';
-import { type KeyboardEvent, useState } from 'react';
+import { X } from "lucide-react";
+import { type KeyboardEvent, useState } from "react";
 
 type TagInputProps = {
   value: string[];
@@ -17,12 +17,12 @@ type TagInputProps = {
  * string[] — no comma-splitting on submit.
  */
 export function TagInput({ value, onChange, placeholder, suggestions = [] }: TagInputProps) {
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState("");
   const [focused, setFocused] = useState(false);
 
   function commit(raw: string) {
     const tag = raw.trim();
-    setDraft('');
+    setDraft("");
     if (!tag) {
       return;
     }
@@ -38,10 +38,10 @@ export function TagInput({ value, onChange, placeholder, suggestions = [] }: Tag
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === 'Enter' || event.key === ',' || event.key === '，') {
+    if (event.key === "Enter" || event.key === "," || event.key === "，") {
       event.preventDefault();
       commit(draft);
-    } else if (event.key === 'Backspace' && draft === '' && value.length > 0) {
+    } else if (event.key === "Backspace" && draft === "" && value.length > 0) {
       event.preventDefault();
       onChange(value.slice(0, -1));
     }
@@ -55,26 +55,26 @@ export function TagInput({ value, onChange, placeholder, suggestions = [] }: Tag
   const showSuggestions = focused && available.length > 0;
 
   return (
-    <div className='grid gap-2'>
+    <div className="grid gap-2">
       {/* biome-ignore lint/a11y/noStaticElementInteractions: click-to-focus convenience; the enclosed <input> is the keyboard-accessible control. */}
       <div
-        className='flex cursor-text flex-wrap items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1.5 focus-within:border-primary focus-within:shadow-[0_0_0_2px_color-mix(in_srgb,var(--primary)_15%,transparent)]'
+        className="flex cursor-text flex-wrap items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1.5 focus-within:border-primary focus-within:shadow-[0_0_0_2px_color-mix(in_srgb,var(--primary)_15%,transparent)]"
         onMouseDown={(event) => {
           // Focus the input when pressing anywhere on the field (not on a chip).
           if (event.target === event.currentTarget) {
             event.preventDefault();
-            event.currentTarget.querySelector('input')?.focus();
+            event.currentTarget.querySelector("input")?.focus();
           }
         }}
       >
         {value.map((tag) => (
           <span
             key={tag}
-            className='inline-flex items-center gap-1 rounded-sm border border-border px-1.75 py-px text-xs text-primary [&_button]:text-muted-foreground/60 [&_button:hover]:text-destructive'
+            className="inline-flex items-center gap-1 rounded-sm border border-border px-1.75 py-px text-xs text-primary [&_button]:text-muted-foreground/60 [&_button:hover]:text-destructive"
           >
             {tag}
             <button
-              type='button'
+              type="button"
               onClick={() => {
                 remove(tag);
               }}
@@ -95,17 +95,17 @@ export function TagInput({ value, onChange, placeholder, suggestions = [] }: Tag
             setFocused(false);
             commit(draft);
           }}
-          placeholder={value.length === 0 ? (placeholder ?? '输入后回车添加') : ''}
-          className='min-w-[8ch] flex-1 bg-transparent py-0.5 text-sm outline-none placeholder:opacity-40'
+          placeholder={value.length === 0 ? (placeholder ?? "输入后回车添加") : ""}
+          className="min-w-[8ch] flex-1 bg-transparent py-0.5 text-sm outline-none placeholder:opacity-40"
         />
       </div>
       {showSuggestions ? (
-        <div className='flex flex-wrap items-center gap-1.5'>
+        <div className="flex flex-wrap items-center gap-1.5">
           {available.map((tag) => (
             <button
               key={tag}
-              type='button'
-              className='cursor-pointer rounded-sm border border-dashed border-border bg-none px-1.75 py-px text-xs text-chart-1 hover:border-primary hover:text-primary'
+              type="button"
+              className="cursor-pointer rounded-sm border border-dashed border-border bg-none px-1.75 py-px text-xs text-chart-1 hover:border-primary hover:text-primary"
               // preventDefault keeps the input focused (no blur commit).
               onMouseDown={(event) => {
                 event.preventDefault();

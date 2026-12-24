@@ -1,15 +1,15 @@
-import { DEFAULT_LOCALE } from '@blog/shared';
-import { createRootRoute, getRouteApi, Outlet } from '@tanstack/react-router';
-import { useEffect } from 'react';
-import { AppLayout } from '../components/layout/layout';
-import { ErrorPage } from '../components/error-page.js';
-import { NotFoundPage } from '../components/misc.js';
-import { RootDocument } from './root-document.js';
-import { SessionRevalidation } from './session-revalidation.js';
-import { SearchPalette } from '../components/search/search-palette';
-import { LocaleProvider } from '../lib/i18n/context.js';
-import { getSessionUserServerFn } from '../lib/session-service.js';
-import '../styles.css';
+import { DEFAULT_LOCALE } from "@blog/shared";
+import { createRootRoute, getRouteApi, Outlet } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { AppLayout } from "../components/layout/layout";
+import { ErrorPage } from "../components/error-page.js";
+import { NotFoundPage } from "../components/misc.js";
+import { RootDocument } from "./root-document.js";
+import { SessionRevalidation } from "./session-revalidation.js";
+import { SearchPalette } from "../components/search/search-palette";
+import { LocaleProvider } from "../lib/i18n/context.js";
+import { getSessionUserServerFn } from "../lib/session-service.js";
+import "../styles.css";
 
 /**
  * Runs before first paint (inline in <head>, after the meta it reads):
@@ -20,19 +20,19 @@ import '../styles.css';
  */
 
 function RootComponent() {
-  const routeApi = getRouteApi('__root__');
+  const routeApi = getRouteApi("__root__");
   const { sessionUser } = routeApi.useLoaderData();
 
   useEffect(() => {
     if (import.meta.env.DEV) {
-      void import('react-grab');
+      void import("react-grab");
     }
   }, []);
 
   useEffect(() => {
     // Register the service worker in production only (Bundle D / PWA).
-    if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {
         // Best-effort; ignore registration failures.
       });
     }
@@ -63,22 +63,22 @@ export const Route = createRootRoute({
         title: "PerfectPan's Blog"
       },
       {
-        name: 'viewport',
-        content: 'width=device-width, initial-scale=1'
+        name: "viewport",
+        content: "width=device-width, initial-scale=1"
       },
       {
-        name: 'description',
+        name: "description",
         content: "PerfectPan's Blog"
       },
       {
-        name: 'theme-color',
-        content: '#ffffff'
+        name: "theme-color",
+        content: "#ffffff"
       }
     ],
     links: [
-      { rel: 'icon', href: '/images/favicon.png', type: 'image/png' },
-      { rel: 'apple-touch-icon', href: '/icon-192.png' },
-      { rel: 'manifest', href: '/manifest.webmanifest' }
+      { rel: "icon", href: "/images/favicon.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/icon-192.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" }
     ]
   }),
   // notFound/error render INSIDE RootComponent's tree — the root document

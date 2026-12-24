@@ -1,13 +1,13 @@
-import { cloudflare } from '@cloudflare/vite-plugin';
-import tailwindcss from '@tailwindcss/vite';
-import { tanstackStart } from '@tanstack/react-start/plugin/vite';
-import viteReact from '@vitejs/plugin-react';
-import { defineConfig } from 'vite-plus';
-import tsConfigPaths from 'vite-tsconfig-paths';
+import { cloudflare } from "@cloudflare/vite-plugin";
+import tailwindcss from "@tailwindcss/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import { defineConfig } from "vite-plus";
+import tsConfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
-  publicDir: '../../public',
-  worker: { format: 'es' },
+  publicDir: "../../public",
+  worker: { format: "es" },
   // Fresh value per build run. page-cache.ts folds it into the article-page
   // Cache API namespace, so each deployment starts with an empty edge cache —
   // a cached page can never outlive the asset hashes it references.
@@ -16,7 +16,7 @@ export default defineConfig({
   },
   plugins: [
     tsConfigPaths(),
-    cloudflare({ viteEnvironment: { name: 'ssr' } }),
+    cloudflare({ viteEnvironment: { name: "ssr" } }),
     tanstackStart(),
     // React Compiler via the oxc transform (plugin-react v6 dropped the
     // babel option; `compiler: true` runs the oxc port instead of
@@ -35,13 +35,13 @@ export default defineConfig({
       // reachable through the resolver's dynamic import — also cuts the
       // first-hit latency for `pnpm dev` and the Playwright gate.
       ssrFiles: [
-        'src/routes/**/*.{ts,tsx}',
-        'src/lib/**/*.ts',
-        'src/lib/admin-service.ts?tss-serverfn-split',
-        'src/lib/blog-service.ts?tss-serverfn-split',
-        'src/lib/comments-service.ts?tss-serverfn-split',
-        'src/lib/locale-service.ts?tss-serverfn-split',
-        'src/lib/session-service.ts?tss-serverfn-split'
+        "src/routes/**/*.{ts,tsx}",
+        "src/lib/**/*.ts",
+        "src/lib/admin-service.ts?tss-serverfn-split",
+        "src/lib/blog-service.ts?tss-serverfn-split",
+        "src/lib/comments-service.ts?tss-serverfn-split",
+        "src/lib/locale-service.ts?tss-serverfn-split",
+        "src/lib/session-service.ts?tss-serverfn-split"
       ]
     }
   }

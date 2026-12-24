@@ -1,4 +1,4 @@
-import type { highlightCode as browserHighlightCode } from './markdown-highlight';
+import type { highlightCode as browserHighlightCode } from "./markdown-highlight";
 
 /**
  * SSR stub for `#markdown-highlight` (selected via the `workerd` condition in

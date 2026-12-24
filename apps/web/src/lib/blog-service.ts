@@ -8,14 +8,14 @@ import {
   paginate,
   type Role,
   SEARCH_LIMIT
-} from '@blog/shared';
-import { createServerFn } from '@tanstack/react-start';
-import { getRequest } from '@tanstack/react-start/server';
-import { z } from 'zod';
-import { getAllPublishedPosts, getPostBySlug } from './content-service.js';
-import { htmlHasKatex, renderPostHtml } from './markdown-html.js';
-import { getSessionUserFromRequest } from './session-core.js';
-import { isUnlockCookieValid, parseCookies } from './unlock-cookie.js';
+} from "@blog/shared";
+import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { getAllPublishedPosts, getPostBySlug } from "./content-service.js";
+import { htmlHasKatex, renderPostHtml } from "./markdown-html.js";
+import { getSessionUserFromRequest } from "./session-core.js";
+import { isUnlockCookieValid, parseCookies } from "./unlock-cookie.js";
 
 function sortByPublishedDateDesc(posts: PostSummary[]): PostSummary[] {
   return [...posts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
@@ -23,10 +23,10 @@ function sortByPublishedDateDesc(posts: PostSummary[]): PostSummary[] {
 
 /** A post shows up in the list if the viewer's role can access its visibility. */
 function isListedFor(post: PostSummary, role?: Role | null): boolean {
-  if (post.visibility === 'password') {
+  if (post.visibility === "password") {
     // Password posts are listed only to admins; everyone else reaches them via
     // a direct link + the unlock flow.
-    return role === 'admin';
+    return role === "admin";
   }
   return canAccessVisibility(post.visibility, role ?? null);
 }
@@ -35,10 +35,10 @@ function isListedFor(post: PostSummary, role?: Role | null): boolean {
  *  an unauthorized caller (route loaders also guard, but server fns are directly
  *  invocable over RPC, so the data layer must enforce this too). */
 function withoutBody(post: PostDetail): PostDetail {
-  return { ...post, contentMdx: '' };
+  return { ...post, contentMdx: "" };
 }
 
-export const getBlogListServerFn = createServerFn({ method: 'GET' })
+export const getBlogListServerFn = createServerFn({ method: "GET" })
   .validator(z.object({ page: z.number().int().min(1).optional() }))
   .handler(async ({ data }) => {
     const request = getRequest();
@@ -59,7 +59,7 @@ export const getBlogListServerFn = createServerFn({ method: 'GET' })
 /** Top-N visible posts matching a query — powers the global Cmd+K palette.
  *  Visibility filtering + search both happen server-side so restricted posts
  *  never reach the client, even as search suggestions. */
-export const searchPostsServerFn = createServerFn({ method: 'GET' })
+export const searchPostsServerFn = createServerFn({ method: "GET" })
   .validator(z.object({ q: z.string() }))
   .handler(async ({ data }) => {
     const request = getRequest();
@@ -68,30 +68,30 @@ export const searchPostsServerFn = createServerFn({ method: 'GET' })
     return filterByQuery(visible, data.q).slice(0, SEARCH_LIMIT);
   });
 
-export const getBlogPostServerFn = createServerFn({ method: 'GET' })
+export const getBlogPostServerFn = createServerFn({ method: "GET" })
   .validator(z.object({ slug: z.string().min(1) }))
   .handler(async ({ data }) => {
     const request = getRequest();
     const [sessionUser, post] = await Promise.all([getSessionUserFromRequest(request), getPostBySlug(data.slug)]);
 
     if (!post) {
-      return { sessionUser, post: null, unlocked: false, contentHtml: '' };
+      return { sessionUser, post: null, unlocked: false, contentHtml: "" };
     }
 
     // Enforce visibility at the data layer. The route loader also redirects/
     // 403s, but this server fn is reachable over RPC, so the body must not be
     // returned to a caller who isn't allowed to read it.
     let unlocked = false;
-    if (post.visibility === 'password') {
-      const cookies = parseCookies(request.headers.get('cookie'));
+    if (post.visibility === "password") {
+      const cookies = parseCookies(request.headers.get("cookie"));
       unlocked =
-        sessionUser?.role === 'admin' || isUnlockCookieValid(data.slug, cookies[getUnlockCookieName(data.slug)]);
+        sessionUser?.role === "admin" || isUnlockCookieValid(data.slug, cookies[getUnlockCookieName(data.slug)]);
       if (!unlocked) {
         return {
           sessionUser,
           post: withoutBody(post),
           unlocked,
-          contentHtml: ''
+          contentHtml: ""
         };
       }
     } else if (!canAccessVisibility(post.visibility, sessionUser?.role ?? null)) {
@@ -99,7 +99,7 @@ export const getBlogPostServerFn = createServerFn({ method: 'GET' })
         sessionUser,
         post: withoutBody(post),
         unlocked: false,
-        contentHtml: ''
+        contentHtml: ""
       };
     }
 

@@ -11,8 +11,8 @@
 - 单人博客，**全量运行在 Cloudflare 上、$0/月**。
 - `apps/web`（TanStack Start）部署为 **Cloudflare Worker**；`packages/shared` 放共享类型。
 - 工具链统一 **Vite+（`vp`）**：dev/build = `vp`（Vite 8 / Rolldown）、test = `vp test`（Vitest 5）、
-  fmt+lint = `vp check`（Oxfmt + Oxlint）；git hooks 由 `vp hooks`（`.vite-hooks/`）管理。
-  根 `vite.config.ts` 汇总 test/fmt/lint/staged 配置，应用构建配置在 `apps/web/vite.config.ts`。`lint` 与 `fmt` 仅在根 `vite.config.ts` 定义且不得放宽共享规则（由 `apps/web/tests/vite-config-policy.test.ts` 强制校验）。
+  fmt+lint = `vp check`（Oxfmt + Oxlint，另提供 `vp fmt` / `vp fmt --check`）；git hooks 由 `vp hooks`（`.vite-hooks/`）管理。
+  根 `vite.config.ts` 汇总 test/fmt/lint/staged 配置，直接继承 `@perfectpan/lint-config` 的共享 `fmt`（含双引号与 `ignorePatterns`）和 `lint` 基线；应用构建配置在 `apps/web/vite.config.ts`。`lint` 与 `fmt` 仅在根 `vite.config.ts` 定义且不得放宽共享规则（由 `apps/web/tests/vite-config-policy.test.ts` 强制校验）。
 - 文章存在 **D1 `post` 表**（由 `/admin` 管理），无 CMS、无外部内容数据库。
 - 登录与角色用 **Better Auth + Cloudflare D1**。
 
@@ -89,15 +89,13 @@ pnpm deploy
 ## 7. 提交前最低验证
 
 ```bash
-pnpm typecheck
-pnpm lint   # = vp check（Oxfmt 格式检查 + Oxlint lint，含 shadcn token 规则，与 CI lint job 一致）
-# 两项 Knip 检查发现未使用的文件、导出、依赖或配置、标签提示时，CI 失败。
-pnpm knip
-pnpm knip:production  # 单独检查生产代码
-pnpm duplicates  # 检出任何一处重复即失败。`pnpm duplicates:audit` 只生成报告。
-pnpm --filter @blog/web build
-pnpm --filter @blog/web exec wrangler deploy -c dist/server/wrangler.json --dry-run  # 守 3 MiB
+pnpm format        # = vp fmt（按 @perfectpan/lint-config 共享格式重排代码）
+pnpm format:check  # = vp fmt --check
+pnpm check         # 汇总：format:check && lint && typecheck && duplicates && knip && knip:production && test && build
+pnpm size          # 检查 Worker 体积（守 3 MiB gzip）
 ```
+
+单项命令也可单独执行：`pnpm typecheck`、`pnpm lint`（`= vp check`，含 Oxfmt 格式检查、Oxlint 与 shadcn token 规则，与 CI lint job 一致）、`pnpm knip` / `pnpm knip:production`（未使用的文件、导出、依赖或配置会让 CI 失败）、`pnpm duplicates`（检出重复即失败；`pnpm duplicates:audit` 只生成报告）、`pnpm test`、`pnpm --filter @blog/web build`、`pnpm --filter @blog/web exec wrangler deploy -c dist/server/wrangler.json --dry-run`。
 
 冒烟：`/`、`/blog`、`/blog/:slug`、`/projects`。
 
