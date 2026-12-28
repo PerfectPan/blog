@@ -26,10 +26,14 @@ const PREFS: ThemePref[] = ["light", "dark", "system"];
 function readStoredPref(): ThemePref {
   try {
     const raw = localStorage.getItem(THEME_KEY);
-    return PREFS.includes(raw as ThemePref) ? (raw as ThemePref) : "system";
+    return PREFS.find((p) => p === raw) ?? "system";
   } catch {
     return "system";
   }
+}
+
+function nextPref(current: ThemePref): ThemePref {
+  return PREFS[(PREFS.indexOf(current) + 1) % PREFS.length] ?? "system";
 }
 
 export function DarkMode() {
@@ -79,7 +83,7 @@ export function DarkMode() {
   };
 
   const onTrigger = () => {
-    const next = PREFS[(PREFS.indexOf(pref) + 1) % PREFS.length] as ThemePref;
+    const next = nextPref(pref);
     const doc = document as ViewTransitionDocument;
 
     if (!ref.current || !doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -112,7 +116,7 @@ export function DarkMode() {
     const radiusRef = Math.hypot(window.innerWidth, window.innerHeight) / Math.SQRT2;
     const rp = (maxRadius / radiusRef) * 100;
 
-    let styleEl = document.getElementById("vt-dark-reveal-keyframes") as HTMLStyleElement | null;
+    let styleEl = document.getElementById("vt-dark-reveal-keyframes");
     if (!styleEl) {
       styleEl = document.createElement("style");
       styleEl.id = "vt-dark-reveal-keyframes";
@@ -129,7 +133,7 @@ export function DarkMode() {
     transition.finished.catch(() => {}).finally(() => document.documentElement.classList.remove("vt-dark-reveal"));
   };
 
-  const next = PREFS[(PREFS.indexOf(pref) + 1) % PREFS.length] as ThemePref;
+  const next = nextPref(pref);
 
   return (
     <button

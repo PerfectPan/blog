@@ -75,7 +75,7 @@ export function Header() {
     // Tapping outside the bar closes the sheet — on touch there is no Esc,
     // so an outside tap is the natural dismissal gesture.
     const onPointerDown = (event: PointerEvent) => {
-      if (barRef.current && !barRef.current.contains(event.target as Node)) {
+      if (barRef.current && (!(event.target instanceof Node) || !barRef.current.contains(event.target))) {
         setToolsOpen(false);
       }
     };

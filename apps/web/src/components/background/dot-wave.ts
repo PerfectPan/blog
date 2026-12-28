@@ -82,7 +82,7 @@ export function createWave(cols: number, rows: number) {
         // Slope facing the light, in [0, 1]; scaled because gradients are small.
         const lit = Math.min(1, Math.max(0, -(s.gx * LIGHT_X + s.gy * LIGHT_Y) * 3 + 0.5));
         const tone = height * 0.65 + lit * 0.35;
-        const alpha = (ALPHA_MIN + (ALPHA_MAX - ALPHA_MIN) * tone) * (dim[y * cols + x] as number);
+        const alpha = (ALPHA_MIN + (ALPHA_MAX - ALPHA_MIN) * tone) * (dim[y * cols + x] ?? 0);
         const bucket = Math.min(BUCKETS - 1, Math.floor((alpha / ALPHA_MAX) * BUCKETS));
         const size = SIZE_MIN + (SIZE_MAX - SIZE_MIN) * height;
         paths[bucket]!.rect(

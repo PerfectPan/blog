@@ -1,4 +1,4 @@
-import { Children, type CSSProperties, type ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 
 const TYPE_MS_PER_CHAR = 20;
 const TYPE_MS_MAX = 450;
@@ -44,12 +44,10 @@ export function Prompt({
         // --chars / --type-ms drive term-type and term-caret (styles.css).
         <span
           className="flex min-w-0 max-w-full items-baseline text-foreground hover:text-primary"
-          style={
-            {
-              "--chars": text.length,
-              "--type-ms": `${Math.min(TYPE_MS_MAX, text.length * TYPE_MS_PER_CHAR)}ms`
-            } as CSSProperties
-          }
+          style={{
+            "--chars": text.length,
+            "--type-ms": `${Math.min(TYPE_MS_MAX, text.length * TYPE_MS_PER_CHAR)}ms`
+          }}
         >
           {/* Holds the whole command in ch; the animation grows it from 0 one
               character per step. As a min-w-0 flex item it still shrinks to

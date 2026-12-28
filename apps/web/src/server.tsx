@@ -25,9 +25,7 @@ const apexHost = hostFromUrl(process.env.APPS_WEB_URL);
 // "actor class as default entrypoint" check). Mirrors the shape of
 // @tanstack/react-start/server-entry.
 export default {
-  async fetch(...args: Parameters<typeof handler>) {
-    const request = args[0] as Request;
-    const ctx = (args as unknown as [Request, unknown, { waitUntil(p: Promise<unknown>): void } | undefined])[2];
+  async fetch(request: Request, opts?: Parameters<typeof handler>[1], ctx?: { waitUntil(p: Promise<unknown>): void }) {
     // Canonicalize www -> apex with a 301 (e.g. www.perfectpan.org -> perfectpan.org),
     // preserving path and query. Runs before the app/auth handler.
     if (apexHost) {
@@ -49,7 +47,7 @@ export default {
       }
     }
 
-    const res = await handler(...args);
+    const res = await handler(request, opts);
 
     if (cacheKey && res.status === 200) {
       const pair = await toCacheablePair(res);

@@ -1,17 +1,7 @@
-import { isLocale, type Locale, type Role, type SessionUser } from "@blog/shared";
+import { isLocale, type Locale, ROLES, type SessionUser } from "@blog/shared";
 import { auth } from "./auth.js";
 import { getD1 } from "./db.js";
 import { getWebEnv } from "./env.js";
-
-type BetterAuthSession = {
-  user?: {
-    id?: string;
-    email?: string | null;
-    role?: Role;
-    name?: string | null;
-    emailVerified?: boolean;
-  } | null;
-} | null;
 
 const env = getWebEnv();
 
@@ -66,11 +56,11 @@ async function readSessionUser(request?: Request | null): Promise<SessionUser | 
     return null;
   }
 
-  let session: BetterAuthSession = null;
+  let session: Awaited<ReturnType<typeof auth.api.getSession>>;
   try {
-    session = (await auth.api.getSession({
+    session = await auth.api.getSession({
       headers: request.headers
-    })) as BetterAuthSession;
+    });
   } catch (error) {
     // If auth storage is unavailable, keep request flow alive as guest.
     console.error("[web] getSession failed, fallback to guest session", error);
@@ -85,9 +75,9 @@ async function readSessionUser(request?: Request | null): Promise<SessionUser | 
   const sessionUser: SessionUser = {
     id: user.id,
     email: user.email,
-    name: user.name ?? "",
-    emailVerified: user.emailVerified ?? false,
-    role: user.role ?? "member",
+    name: user.name,
+    emailVerified: user.emailVerified,
+    role: ROLES.find((role) => role === user.role) ?? "member",
     locale: await readUserLocale(user.id)
   };
 

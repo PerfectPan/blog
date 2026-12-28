@@ -1,7 +1,9 @@
+registry: https://registry.npmjs.org/
 packages:
   - apps/*
   - packages/*
 catalog:
+  '@perfectpan/lint-config': github:PerfectPan/lint-config#v0.13.0
   vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
   vite-plus: 1.10.0
 overrides:

@@ -59,7 +59,8 @@ function requireUrlEnv(name: string): string {
   try {
     new URL(url);
   } catch (error) {
-    throw new Error(`[web] Invalid URL value for ${name}: ${String((error as Error).message)}`);
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`[web] Invalid URL value for ${name}: ${message}`);
   }
 
   return url;

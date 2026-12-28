@@ -73,11 +73,11 @@ type CommentRow = {
 };
 
 function normalizeStatus(value: string): CommentStatus {
-  return (COMMENT_STATUSES as readonly string[]).includes(value) ? (value as CommentStatus) : "visible";
+  return COMMENT_STATUSES.find((status) => status === value) ?? "visible";
 }
 
 function normalizeRole(value: string | null): Role {
-  return (ROLES as readonly string[]).includes(value ?? "") ? (value as Role) : "member";
+  return ROLES.find((role) => role === value) ?? "member";
 }
 
 function toComment(row: CommentRow, sessionUser: SessionUser | null): Comment {

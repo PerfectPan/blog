@@ -107,7 +107,12 @@ export function PostEditorMeta({ fields, mode, allTags, setField }: PostEditorMe
             </span>
             <Select
               value={fields.visibility}
-              onValueChange={(value) => setField("visibility", value as PostFormState["visibility"])}
+              onValueChange={(value) => {
+                const matched = POST_VISIBILITIES.find((v) => v === value);
+                if (matched) {
+                  setField("visibility", matched);
+                }
+              }}
             >
               <SelectTrigger aria-label="可见性">
                 <SelectValue />
@@ -128,7 +133,11 @@ export function PostEditorMeta({ fields, mode, allTags, setField }: PostEditorMe
             </span>
             <Select
               value={fields.status}
-              onValueChange={(value) => setField("status", value as PostFormState["status"])}
+              onValueChange={(value) => {
+                if (value === "draft" || value === "published") {
+                  setField("status", value);
+                }
+              }}
             >
               <SelectTrigger aria-label="状态">
                 <SelectValue />

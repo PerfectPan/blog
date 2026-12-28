@@ -1,5 +1,5 @@
 import { Check, Copy } from "lucide-react";
-import type { ReactNode } from "react";
+import { isValidElement, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
@@ -31,8 +31,8 @@ function flattenText(node: ReactNode): string {
   if (Array.isArray(node)) {
     return node.map(flattenText).join("");
   }
-  if (typeof node === "object" && "props" in node) {
-    return flattenText((node as { props?: { children?: ReactNode } }).props?.children);
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return flattenText(node.props.children);
   }
   return "";
 }

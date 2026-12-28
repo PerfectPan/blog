@@ -1,8 +1,12 @@
 import { env } from "cloudflare:workers";
 
 /** Reads a required Cloudflare Worker binding declared in `wrangler.jsonc`. */
-export function getEnvBinding<T>(name: string, kind: string, configKey: string): T {
-  const binding = (env as Record<string, T | undefined>)[name];
+export function getEnvBinding<K extends keyof Cloudflare.Env>(
+  name: K,
+  kind: string,
+  configKey: string
+): NonNullable<Cloudflare.Env[K]> {
+  const binding = env[name];
   if (!binding) {
     throw new Error(`[web] ${kind} binding "${name}" is not configured. Check wrangler.jsonc ${configKey}.`);
   }

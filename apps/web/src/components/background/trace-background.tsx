@@ -167,7 +167,7 @@ function createGrower(cols: number, rows: number, wall: Wall) {
       }
       if (!inside && Math.random() < FORK) {
         // Forks leave at 45° or 90° to the parent.
-        const offset = [1, 2, 6, 7][Math.floor(Math.random() * 4)] as number;
+        const offset = [1, 2, 6, 7][Math.floor(Math.random() * 4)] ?? 1;
         next.push({ x: nx, y: ny, dir: (heading + offset) % 8, depth });
         spawned = true;
       }

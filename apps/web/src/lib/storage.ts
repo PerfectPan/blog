@@ -6,7 +6,7 @@ import { getWebEnv } from "./env.js";
  * Mirrors the D1 binding access pattern in db.ts.
  */
 export function getMediaBucket(): R2Bucket {
-  return getEnvBinding<R2Bucket>("MEDIA_BUCKET", "R2", "r2_buckets");
+  return getEnvBinding("MEDIA_BUCKET", "R2", "r2_buckets");
 }
 
 /**

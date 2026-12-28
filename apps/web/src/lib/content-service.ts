@@ -9,11 +9,8 @@ import { parseTagsColumn } from "./tags.js";
  * upstream of these helpers.
  */
 
-function normalizeVisibility(value: unknown): PostVisibility {
-  if (typeof value === "string" && (POST_VISIBILITIES as readonly string[]).includes(value)) {
-    return value as PostVisibility;
-  }
-  return "public";
+function normalizeVisibility(value: string): PostVisibility {
+  return POST_VISIBILITIES.find((visibility) => visibility === value) ?? "public";
 }
 
 type PostSummaryRow = {
