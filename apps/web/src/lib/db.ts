@@ -7,5 +7,5 @@ import { getEnvBinding } from "./cf-env.js";
  * `wrangler.jsonc` and surfaced on the worker `env` via `cloudflare:workers`.
  */
 export function getD1(): D1Database {
-  return getEnvBinding<D1Database>("DB", "D1", "d1_databases");
+  return getEnvBinding("DB", "D1", "d1_databases");
 }

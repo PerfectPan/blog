@@ -1,5 +1,5 @@
 import { useHydrated, useRouter } from "@tanstack/react-router";
-import { useReducer, useState } from "react";
+import { useState } from "react";
 import { type AdminPost, deletePostServerFn, upsertPostServerFn } from "../../lib/admin-service.js";
 import { ConfirmDialog } from "../layout/confirm-dialog";
 import { MarkdownEditor } from "../markdown/markdown-editor";
@@ -9,15 +9,8 @@ function todayIso(): string {
   return new Date().toISOString();
 }
 
-// Editable form fields, kept as one object driven by a reducer. `tags` is a
-// real string[] now (the TagInput manages add/remove); no comma-splitting.
-type FormAction = {
-  [K in keyof PostFormState]: { field: K; value: PostFormState[K] };
-}[keyof PostFormState];
-
-function formReducer(state: PostFormState, action: FormAction): PostFormState {
-  return { ...state, [action.field]: action.value };
-}
+// Editable form fields, kept as one object. `tags` is a real string[] now
+// (the TagInput manages add/remove); no comma-splitting.
 
 function toFormState(post: AdminPost): PostFormState {
   return {
@@ -56,13 +49,13 @@ export function PostEditor({
 }) {
   const router = useRouter();
   const hydrated = useHydrated();
-  const [fields, dispatch] = useReducer(formReducer, initial ?? EMPTY, toFormState);
+  const [fields, setFields] = useState<PostFormState>(() => toFormState(initial ?? EMPTY));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   function setField<K extends keyof PostFormState>(field: K, value: PostFormState[K]) {
-    dispatch({ field, value } as FormAction);
+    setFields((prev) => ({ ...prev, [field]: value }));
   }
 
   async function onSubmit(event: React.FormEvent) {

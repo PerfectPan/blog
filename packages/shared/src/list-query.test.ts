@@ -66,7 +66,7 @@ describe("paginate", () => {
 
   it("slices the requested page", () => {
     expect(paginate(many, 1).items.length).toBe(PAGE_SIZE);
-    expect(paginate(many, 2).items[0].slug).toBe("p20");
+    expect(paginate(many, 2).items[0]?.slug).toBe("p20");
   });
 
   it("reports total + totalPages", () => {

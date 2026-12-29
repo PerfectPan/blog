@@ -32,9 +32,7 @@ type AdminRow = {
 
 function rowToAdminPost(row: AdminRow): AdminPost {
   const tags = parseTagsColumn(row.tags);
-  const visibility = (POST_VISIBILITIES as readonly string[]).includes(row.visibility)
-    ? (row.visibility as PostVisibility)
-    : "public";
+  const visibility = POST_VISIBILITIES.find((v) => v === row.visibility) ?? "public";
 
   return {
     slug: row.slug,

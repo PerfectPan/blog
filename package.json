@@ -27,7 +27,7 @@
     "typecheck": "pnpm --recursive --filter @blog/web --filter @blog/shared typecheck"
   },
   "devDependencies": {
-    "@perfectpan/lint-config": "github:PerfectPan/lint-config#v0.12.0",
+    "@perfectpan/lint-config": "catalog:",
     "@playwright/test": "^1.65.2",
     "@shadcn/lint": "^0.2.5",
     "typescript": "^7.0.2",

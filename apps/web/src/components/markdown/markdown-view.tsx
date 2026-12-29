@@ -83,7 +83,9 @@ function observeCodeBlocks(article: HTMLElement, signal: AbortSignal) {
           continue;
         }
         observer.unobserve(entry.target);
-        queue.push(entry.target as HTMLPreElement);
+        if (entry.target instanceof HTMLPreElement) {
+          queue.push(entry.target);
+        }
       }
       void drain();
     },
@@ -130,10 +132,10 @@ export function MarkdownView({ html }: MarkdownViewProps) {
 
     // Heading anchors + copy buttons via event delegation.
     const onClick = (event: MouseEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (!target) {
+      if (!(event.target instanceof Element)) {
         return;
       }
+      const target = event.target;
       const anchor = target.closest<HTMLAnchorElement>("h2 > a");
       if (anchor) {
         event.preventDefault();
